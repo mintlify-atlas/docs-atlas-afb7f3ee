@@ -1,0 +1,76 @@
+{
+  "projectType": "frontend",
+  "projectName": "Kamil",
+  "projectDescription": "An Islamic text editor with Quran and Hadith autocomplete for Arabic writing",
+  "theme": "almond",
+  "primaryColor": "#16a34a",
+  "lightColor": "#22c55e",
+  "darkColor": "#15803d",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "introduction",
+          "installation",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Features",
+        "pages": [
+          "features/rich-text-editor",
+          "features/quran-autocomplete",
+          "features/export-formats",
+          "features/page-management",
+          "features/arabic-support"
+        ]
+      },
+      {
+        "group": "Usage",
+        "pages": [
+          "usage/writing",
+          "usage/inserting-quran",
+          "usage/formatting",
+          "usage/exporting",
+          "usage/keyboard-shortcuts"
+        ]
+      },
+      {
+        "group": "Development",
+        "pages": [
+          "development/architecture",
+          "development/components",
+          "development/database",
+          "development/plugins",
+          "development/contributing"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Rich text editing with PlateJS",
+    "Quran verse autocomplete and search",
+    "Arabic text support with RTL",
+    "Export to PDF, HTML, Markdown, JSON",
+    "Local data storage with IndexedDB",
+    "Multiple page management",
+    "Customizable text formatting",
+    "Browser extension support"
+  ],
+  "publicApiSurface": [
+    "SlashInputElement - Quran autocomplete component",
+    "EditorLayout - Main editor layout component",
+    "EditorContent - Editor content area",
+    "EditorToolbar - Formatting toolbar",
+    "ExportDropdown - Export functionality",
+    "db.pages - IndexedDB pages table",
+    "exportToJSON() - Export to JSON",
+    "exportToHTML() - Export to HTML",
+    "exportToMarkdown() - Export to Markdown",
+    "exportToPDF() - Export to PDF",
+    "usePages() - Hook for page management",
+    "useDebounce() - Debouncing hook",
+    "useKeyboardShortcut() - Keyboard shortcuts hook"
+  ]
+}
