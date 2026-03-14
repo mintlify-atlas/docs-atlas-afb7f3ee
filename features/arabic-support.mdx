@@ -1,0 +1,375 @@
+---
+title: 'Arabic Support'
+description: 'Full RTL and Arabic typography support with the Amiri font'
+icon: 'language'
+---
+
+## Overview
+
+Kamil is built from the ground up with Arabic text support. Every component, from the editor to exports, properly handles **RTL (right-to-left)** text direction and uses the beautiful **Amiri** font designed specifically for Arabic typography.
+
+## RTL Support
+
+Right-to-left text direction is fundamental to Arabic writing:
+
+### Editor Configuration
+
+```tsx
+// HTML export with RTL from export.ts
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${pageName}</title>
+  <style>
+    body {
+      font-family: 'Amiri', serif;
+      direction: rtl;  /* Right-to-left text direction */
+      /* ... */
+    }
+  </style>
+</head>
+```
+
+### Component-Level RTL
+
+```tsx
+// Autocomplete results with RTL from slash-node.tsx
+<InlineComboboxItem
+  style={{
+    direction: "rtl",      // Right-to-left text flow
+    fontSize: "1.2rem"
+  }}
+>
+  <span dir="rtl">
+    {item.textTashkeel}
+  </span>
+</InlineComboboxItem>
+```
+
+<Info>
+  The `dir="rtl"` attribute ensures text flows from right to left, proper alignment of punctuation, and correct placement of bidirectional text.
+</Info>
+
+## Amiri Font
+
+Amiri is a classical Arabic typeface inspired by the Naskh script:
+
+### Font Loading
+
+Kamil uses **@fontsource/amiri** for reliable font delivery:
+
+```json
+// From package.json
+{
+  "dependencies": {
+    "@fontsource/amiri": "^5.2.8"
+  }
+}
+```
+
+### Font Usage in Components
+
+```tsx
+// Autocomplete dropdown from slash-node.tsx
+<InlineComboboxContent className="font-[amiri] divide-y divide-gray-100/50 p-0">
+  {/* Quran verses displayed in Amiri font */}
+</InlineComboboxContent>
+```
+
+### Font in Exports
+
+<Tabs>
+  <Tab title="PDF Export">
+    ```html
+    <!-- From export.ts PDF function -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+
+    <style>
+      body {
+        font-family: 'Amiri', serif;
+      }
+    </style>
+    ```
+  </Tab>
+  <Tab title="HTML Export">
+    ```html
+    <!-- From export.ts HTML function -->
+    <style>
+      body {
+        font-family: 'Amiri', serif;
+        line-height: 1.6;
+        direction: rtl;
+      }
+    </style>
+    ```
+  </Tab>
+</Tabs>
+
+### Why Amiri?
+
+<CardGroup cols={2}>
+  <Card title="Classical Design" icon="scroll">
+    Based on traditional Naskh calligraphy used in Quranic manuscripts
+  </Card>
+  <Card title="Excellent Readability" icon="eye">
+    Designed for long-form reading with proper spacing and proportions
+  </Card>
+  <Card title="Full Unicode Support" icon="globe">
+    Supports all Arabic Unicode blocks including Quranic extensions
+  </Card>
+  <Card title="Open Source" icon="code-branch">
+    Free and open source under the OFL license
+  </Card>
+</CardGroup>
+
+## Quran Verse Formatting
+
+Quranic verses receive special formatting:
+
+### Decorative Brackets
+
+Verses are wrapped in traditional Quran brackets:
+
+```tsx
+// From slash-node.tsx
+editor.tf.insertText(` ﴿${value}﴾ [${item.surah} ${item.aya}] `);
+```
+
+**Result**: ﴿بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ﴾ [الفاتحة 1]
+
+### Character Details
+
+- **Opening bracket**: `﴿` (U+FD3F - ORNATE LEFT PARENTHESIS)
+- **Closing bracket**: `﴾` (U+FD3E - ORNATE RIGHT PARENTHESIS)
+
+<Note>
+  These Unicode characters are specifically designed for Quranic text and are part of the Arabic Presentation Forms-A block.
+</Note>
+
+## Color Coding
+
+Quran verses use a distinctive green color:
+
+```tsx
+// Color application from slash-node.tsx
+const groups: Group[] = quran.map((item: Aya) => ({
+  ...item,
+  onSelect: (editor: PlateEditor, value: string, color = "#16a34a") => {
+    editor.tf.addMarks({ color });  // Apply green color
+    editor.tf.insertText(` ﴿${value}﴾ [${item.surah} ${item.aya}] `);
+    editor.tf.removeMark("color");  // Reset for next text
+  },
+}));
+```
+
+### Color Palette
+
+| Element | Color | Hex Code | Usage |
+|---------|-------|----------|-------|
+| Verse text | Green-600 | `#16a34a` | Main Quran text |
+| Reference | Green-600 | `text-green-600` | Surah and verse number |
+| Input background | Green-50 | `bg-green-50` | Autocomplete input |
+| Dropdown accent | Green-600 | `text-green-600` | Reference labels |
+
+<Info>
+  The green color (`#16a34a` - Tailwind's green-600) is traditionally associated with Islamic content and provides good contrast against both light and dark backgrounds.
+</Info>
+
+## Text Rendering
+
+Proper Arabic text rendering requires careful attention:
+
+### Font Size
+
+Arabic text often needs larger sizes for readability:
+
+```tsx
+// From slash-node.tsx
+<InlineComboboxItem
+  style={{
+    direction: "rtl",
+    fontSize: "1.2rem",  // 20% larger than default
+  }}
+>
+```
+
+### Line Height
+
+Arabic script benefits from generous line spacing:
+
+```css
+/* From export.ts PDF styles */
+body {
+  line-height: 1.8;  /* 80% more than font size */
+}
+```
+
+### Letter Spacing
+
+<Warning>
+  Avoid using `letter-spacing` with Arabic text. Arabic letters connect naturally, and adding space between them breaks the script flow and makes text unreadable.
+</Warning>
+
+## Bidirectional Text
+
+Kamil handles mixed Arabic and English text:
+
+### Automatic Detection
+
+```tsx
+// Reference display with mixed text from slash-node.tsx
+<span className="text-xs text-green-600 block mb-2" dir="ltr">
+  {item.surah} {item.aya}  {/* Arabic surah name + number */}
+</span>
+```
+
+### Direction Isolation
+
+```html
+<!-- Proper isolation of directions -->
+<p dir="rtl">
+  هذا نص عربي مع <span dir="ltr">English text</span> داخله
+</p>
+```
+
+## Styling Best Practices
+
+<Steps>
+  <Step title="Always set direction">
+    Use `dir="rtl"` on containers with Arabic content
+  </Step>
+  <Step title="Use appropriate fonts">
+    Amiri for formal/Quranic text, system fonts for UI
+  </Step>
+  <Step title="Increase font size">
+    Arabic text is often more comfortable at 1.2x-1.5x default size
+  </Step>
+  <Step title="Add line height">
+    Use `line-height: 1.6` or higher for readability
+  </Step>
+  <Step title="Test both directions">
+    Verify layouts work with both RTL and LTR content
+  </Step>
+</Steps>
+
+## Export Formatting
+
+All export formats preserve Arabic formatting:
+
+### PDF Export
+
+```css
+/* From export.ts - PDF styles */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+body {
+  font-family: 'Amiri', serif;
+  direction: rtl;
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+blockquote {
+  border-right: 4px solid #ddd;  /* Right border for RTL */
+  padding-right: 15px;           /* Right padding for RTL */
+}
+
+ul, ol {
+  padding-right: 40px;           /* Right padding for RTL lists */
+}
+```
+
+### HTML Export
+
+```html
+<!-- From export.ts - HTML structure -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+    }
+  </style>
+</head>
+<body>
+  <!-- Content with proper RTL support -->
+</body>
+</html>
+```
+
+## Accessibility
+
+Arabic text accessibility considerations:
+
+<CardGroup cols={2}>
+  <Card title="Language Tags" icon="tag">
+    Always use `lang="ar"` on HTML elements with Arabic content
+  </Card>
+  <Card title="Screen Readers" icon="headphones">
+    Proper `dir` and `lang` attributes help screen readers pronounce text correctly
+  </Card>
+  <Card title="Font Fallbacks" icon="layer-group">
+    Include `serif` fallback: `font-family: 'Amiri', serif`
+  </Card>
+  <Card title="Contrast Ratios" icon="circle-half-stroke">
+    Green text `#16a34a` on white has 4.5:1 contrast ratio (WCAG AA compliant)
+  </Card>
+</CardGroup>
+
+## Browser Support
+
+All modern browsers support RTL and Arabic rendering:
+
+- ✅ Chrome/Edge (Chromium): Excellent support
+- ✅ Firefox: Excellent support
+- ✅ Safari: Excellent support
+- ✅ Mobile browsers: Full support on iOS and Android
+
+## Common Pitfalls
+
+<Warning>
+  **Avoid these common mistakes:**
+
+  1. **Using left/right properties**: Use `start`/`end` instead
+     - ❌ `margin-left: 10px`
+     - ✅ `margin-inline-start: 10px`
+
+  2. **Hardcoding text direction**: Let CSS handle it
+     - ❌ `text-align: right`
+     - ✅ `text-align: start`
+
+  3. **Forgetting `lang` attribute**: Screen readers need it
+     - ❌ `<div dir="rtl">نص عربي</div>`
+     - ✅ `<div lang="ar" dir="rtl">نص عربي</div>`
+
+  4. **Using letter-spacing**: Breaks Arabic script
+     - ❌ `letter-spacing: 2px`
+     - ✅ Don't use letter-spacing on Arabic text
+</Warning>
+
+## Testing Arabic Support
+
+Test with various Arabic text:
+
+```typescript
+// Test cases for Arabic rendering
+const testCases = [
+  "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",  // With tashkeel
+  "بسم الله الرحمن الرحيم",                // Without tashkeel
+  "هذا نص مع (English) بداخله",            // Bidirectional text
+  "الأرقام ١٢٣ والأرقام 123",             // Arabic and Western numerals
+];
+```
+
+<Note>
+  Always test your layouts with actual Arabic content, not lorem ipsum. Arabic text has different characteristics than Latin text and may reveal layout issues.
+</Note>

@@ -1,0 +1,444 @@
+---
+title: "Exporting Content"
+description: "Learn how to export your documents from Kamil in multiple formats"
+icon: "download"
+---
+
+## Overview
+
+Kamil provides flexible export options to save your work in various formats. Whether you need a PDF for printing, HTML for web publishing, Markdown for portability, or JSON for data processing, Kamil has you covered.
+
+## Accessing the Export Dropdown
+
+The export dropdown is available in two locations:
+
+<AccordionGroup>
+  <Accordion title="Desktop View">
+    Look for the Export button with a download icon in the main toolbar area. It displays both an icon and text label: "تصدير" (Export).
+  </Accordion>
+  
+  <Accordion title="Mobile View">
+    On smaller screens, the export button appears in the editor toolbar with just the download icon (no text) for space efficiency.
+    
+    Location: `EditorToolbar.tsx:44-49`
+  </Accordion>
+</AccordionGroup>
+
+<Steps>
+  <Step title="Click the Export Button">
+    Click the download icon button to open the export menu.
+  </Step>
+  
+  <Step title="Choose Format">
+    Select your desired export format from the dropdown:
+    - تصدير بصيغة PDF (Export as PDF)
+    - تصدير بصيغة JSON (Export as JSON)
+    - تصدير بصيغة HTML (Export as HTML)
+    - تصدير بصيغة Markdown (Export as Markdown)
+  </Step>
+  
+  <Step title="Save the File">
+    Depending on the format, either a file download will start automatically or a print dialog will open (for PDF).
+  </Step>
+</Steps>
+
+## Export Formats
+
+### PDF Export
+
+Export to PDF using your browser's print dialog.
+
+#### How It Works
+
+1. Click "تصدير بصيغة PDF"
+2. A new browser window opens with a print-ready version of your document
+3. The system print dialog appears automatically
+4. Choose "Save as PDF" as your printer
+5. Configure settings and save
+
+#### PDF Features
+
+- **Amiri Font**: Beautiful Arabic typography properly embedded
+- **RTL Layout**: Correct right-to-left text direction
+- **A4 Page Size**: Standard document format with 10mm margins
+- **Clean Styling**: Professional appearance with proper spacing
+- **Complete Formatting**: All text styles preserved
+
+#### PDF Technical Details
+
+```html
+PDF includes:
+- Google Fonts (Amiri) with print optimization
+- Proper @page settings for A4 format
+- Print-friendly colors with exact color adjustment
+- Font loading await to ensure Amiri renders correctly
+```
+
+<Note>
+  The PDF export uses `window.print()` and waits for fonts to load before opening the print dialog. This ensures Quranic text renders properly with the Amiri font.
+</Note>
+
+<Tip>
+  After the print dialog opens, the preview window automatically closes after 500ms to keep your workspace clean.
+</Tip>
+
+### HTML Export
+
+Export as a standalone HTML file with embedded styles.
+
+#### HTML Features
+
+- **Complete Document**: Full HTML5 document with proper structure
+- **Embedded Styles**: All CSS included in the file
+- **RTL Support**: Proper `dir="rtl"` and `lang="ar"` attributes
+- **Amiri Font**: Google Fonts link included
+- **Responsive**: Works on all devices and screen sizes
+
+#### HTML Structure
+
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Name</title>
+  <style>
+    /* Amiri font, RTL layout, proper styling */
+  </style>
+</head>
+<body>
+  <h1>Page Name</h1>
+  <!-- Your content with full formatting -->
+</body>
+</html>
+```
+
+#### Supported HTML Elements
+
+| Editor Element | HTML Output |
+|----------------|-------------|
+| Heading 1 | `<h1>` |
+| Heading 2 | `<h2>` |
+| Heading 3 | `<h3>` |
+| Paragraph | `<p>` |
+| Bold | `<strong>` |
+| Italic | `<em>` |
+| Underline | `<u>` |
+| Code | `<code>` |
+| Blockquote | `<blockquote>` |
+| Unordered List | `<ul>` |
+| Ordered List | `<ol>` |
+| List Item | `<li>` |
+| Code Block | `<pre><code>` |
+
+#### When to Use HTML
+
+- Publishing content to websites
+- Sharing formatted documents via email
+- Archiving with full styling preservation
+- Creating web-ready content
+
+### Markdown Export
+
+Export to Markdown format for maximum portability and compatibility.
+
+#### Markdown Features
+
+- **Plain Text**: Human-readable format
+- **Universal Compatibility**: Works with any Markdown parser
+- **Version Control Friendly**: Perfect for Git repositories
+- **Lightweight**: Small file size
+
+#### Markdown Conversion
+
+| Editor Format | Markdown Syntax |
+|---------------|----------------|
+| Heading 1 | `# Text` |
+| Heading 2 | `## Text` |
+| Heading 3 | `### Text` |
+| Bold | `**text**` |
+| Italic | `*text*` |
+| Code | `` `text` `` |
+| Blockquote | `> text` |
+| List Item | `- text` |
+| Code Block | ` ```text``` ` |
+
+#### Example Output
+
+```markdown
+# Document Title
+
+## Introduction
+
+This is a **bold** statement with *italic* emphasis.
+
+> This is a quote or important note.
+
+## Main Content
+
+- First point
+- Second point
+- Third point
+
+### Code Example
+
+```javascript
+function example() {
+  return "Hello";
+}
+```
+
+#### When to Use Markdown
+
+- Importing into other Markdown editors
+- Storing in Git repositories
+- Converting to other formats with Pandoc
+- Sharing with developers
+- Documentation workflows
+
+<Info>
+  The Markdown export preserves the document structure but removes some advanced formatting like colors and specific font sizes. This is by design to maintain Markdown simplicity.
+</Info>
+
+### JSON Export
+
+Export the raw editor state as JSON.
+
+#### JSON Features
+
+- **Complete State**: Full editor document structure
+- **PlateJS Format**: Native editor format preserved
+- **Lossless**: No formatting information is lost
+- **Re-importable**: Can be loaded back into Kamil
+- **Machine Readable**: Perfect for data processing
+
+#### JSON Structure
+
+```json
+[
+  {
+    "type": "h1",
+    "children": [
+      {
+        "text": "Document Title"
+      }
+    ]
+  },
+  {
+    "type": "p",
+    "children": [
+      {
+        "text": "Some text with ",
+      },
+      {
+        "text": "bold",
+        "bold": true
+      },
+      {
+        "text": " formatting."
+      }
+    ]
+  }
+]
+```
+
+#### When to Use JSON
+
+- Backing up your work with full fidelity
+- Programmatic processing of documents
+- Data migration or integration
+- Debugging editor state
+- Creating templates
+
+<Tip>
+  Use JSON export for backups since it preserves absolutely everything, including marks, font sizes, colors, and the complete document structure.
+</Tip>
+
+## File Naming Convention
+
+All exports use a consistent naming pattern:
+
+```plaintext
+{pageName}_{timestamp}.{extension}
+```
+
+### Examples
+
+- `Friday Khutbah_1710432000000.pdf`
+- `Tafsir Notes_1710432000000.html`
+- `My Document_1710432000000.md`
+- `Research_1710432000000.json`
+
+### Benefits
+
+<AccordionGroup>
+  <Accordion title="Unique Names">
+    Timestamps prevent accidental overwrites when exporting multiple versions of the same page.
+  </Accordion>
+  
+  <Accordion title="Chronological Sorting">
+    Files sort chronologically in your file system, making it easy to find recent exports.
+  </Accordion>
+  
+  <Accordion title="Version Tracking">
+    Keep multiple versions of the same document with clear temporal ordering.
+  </Accordion>
+  
+  <Accordion title="Page Identification">
+    The page name is included, so you know which document each file contains.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  The timestamp is generated using `new Date().getTime()`, which returns milliseconds since Unix epoch.
+</Note>
+
+## Format Comparison
+
+| Format | Best For | Formatting | File Size | Re-import |
+|--------|----------|------------|-----------|----------|
+| **PDF** | Printing, sharing | Complete | Large | No |
+| **HTML** | Web publishing | Complete | Medium | No |
+| **Markdown** | Portability, Git | Basic | Small | No |
+| **JSON** | Backup, data | Complete | Small | Yes |
+
+## When to Use Each Format
+
+<Steps>
+  <Step title="PDF for Presentations and Printing">
+    Use PDF when you need:
+    - To print your document
+    - To share with non-technical audiences
+    - Professional appearance
+    - Guaranteed rendering across all devices
+  </Step>
+  
+  <Step title="HTML for Web Publishing">
+    Use HTML when you need:
+    - To publish on a website
+    - To embed in web applications
+    - To share via email with formatting
+    - Self-contained documents with styling
+  </Step>
+  
+  <Step title="Markdown for Collaboration">
+    Use Markdown when you need:
+    - To collaborate with developers
+    - To store in version control
+    - To convert to other formats
+    - Maximum compatibility
+  </Step>
+  
+  <Step title="JSON for Backups and Data">
+    Use JSON when you need:
+    - Complete backup of your work
+    - To process content programmatically
+    - To preserve all formatting details
+    - To potentially re-import later
+  </Step>
+</Steps>
+
+## Export Notifications
+
+After each export, Kamil displays a success notification:
+
+- **PDF**: "تم فتح نافذة الطباعة لحفظ PDF" (Print dialog opened to save PDF)
+- **JSON**: "تم تصدير الملف بصيغة JSON" (File exported as JSON)
+- **HTML**: "تم تصدير الملف بصيغة HTML" (File exported as HTML)  
+- **Markdown**: "تم تصدير الملف بصيغة Markdown" (File exported as Markdown)
+
+<Info>
+  Notifications are displayed using Sonner toast notifications and appear in the bottom-left corner of the screen.
+</Info>
+
+## Technical Implementation
+
+### Download Mechanism
+
+All exports (except PDF) use the same download function:
+
+```typescript
+function downloadFile(content: string, filename: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+```
+
+This approach:
+- Creates a Blob with proper MIME type
+- Generates a temporary URL
+- Triggers automatic download
+- Cleans up resources
+
+### MIME Types
+
+| Format | MIME Type |
+|--------|-----------|
+| JSON | `application/json` |
+| HTML | `text/html` |
+| Markdown | `text/markdown` |
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Regular Backups">
+    Export important documents regularly in JSON format to preserve all formatting and ensure you have backups.
+  </Accordion>
+  
+  <Accordion title="Multiple Formats">
+    For important documents, export in multiple formats:
+    - JSON for backup
+    - PDF for archiving
+    - Markdown for portability
+  </Accordion>
+  
+  <Accordion title="Check Before Sharing">
+    Always review the exported file before sharing to ensure formatting looks correct, especially for PDF and HTML exports.
+  </Accordion>
+  
+  <Accordion title="File Organization">
+    Create a consistent folder structure for your exports, organized by project or date.
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="PDF not showing Arabic text">
+    - Ensure you wait for the print dialog to fully load
+    - Check that Amiri font loaded (visible in print preview)
+    - Try exporting again if fonts didn't load
+  </Accordion>
+  
+  <Accordion title="Download not starting">
+    - Check browser popup blockers
+    - Verify browser download permissions
+    - Try a different browser
+  </Accordion>
+  
+  <Accordion title="Formatting lost in export">
+    - Markdown intentionally has limited formatting
+    - Use HTML or JSON for complete formatting preservation
+    - Check that your browser supports the export features
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Formatting Text" icon="text" href="/usage/formatting">
+    Learn about all available formatting options
+  </Card>
+  
+  <Card title="Insert Quran Verses" icon="book-quran" href="/usage/inserting-quran">
+    Add Quranic verses to your documents
+  </Card>
+</CardGroup>

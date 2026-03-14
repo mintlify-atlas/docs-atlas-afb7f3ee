@@ -1,80 +1,198 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quickstart Guide"
+description: "Get up and running with Kamil in 5 minutes"
 ---
 
-## Get started in three steps
+This guide will take you from installation to creating your first document with Quranic verses in just a few minutes.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, ensure you have:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+- **Node.js** 18 or later installed
+- **npm**, **yarn**, or **pnpm** package manager
+- A modern web browser (Chrome, Firefox, Safari, or Edge)
 
-### Step 2: Deploy your changes
+## Installation
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/benotsman-youssuf/kamil.git
+    cd kamil
+    ```
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Install dependencies">
+    <CodeGroup>
+      ```bash npm
+      npm install
+      ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+      ```bash yarn
+      yarn install
+      ```
 
-### Step 3: Go live
+      ```bash pnpm
+      pnpm install
+      ```
+    </CodeGroup>
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Start the development server">
+    <CodeGroup>
+      ```bash npm
+      npm run dev
+      ```
 
-## Next steps
+      ```bash yarn
+      yarn dev
+      ```
 
-Now that you have your docs running, explore these key features:
+      ```bash pnpm
+      pnpm dev
+      ```
+    </CodeGroup>
 
-<CardGroup cols={2}>
+    The application will start at `http://localhost:5173`
+  </Step>
+</Steps>
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+## Your First Document
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+### 1. Open the Application
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+Navigate to `http://localhost:5173` in your browser. You'll see the Kamil welcome screen.
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+### 2. Start Writing
 
-</CardGroup>
+Click the **"ابدأ الكتابة"** (Start Writing) button. This will:
+- Create a default page called "مرحباً بك" (Welcome)
+- Open the editor interface
+- Store the page in your browser's local IndexedDB
+
+### 3. Insert a Quranic Verse
+
+Now let's insert your first Quranic verse using the autocomplete feature:
+
+<Steps>
+  <Step title="Trigger autocomplete">
+    Type `/` (forward slash) in the editor. You'll see decorative brackets appear: ﴿﴾
+  </Step>
+
+  <Step title="Search for a verse">
+    Start typing any part of a verse in Arabic. For example:
+    - Type `بسم` to find "بسم الله الرحمن الرحيم"
+    - Type `الحمد` to find "الحمد لله رب العالمين"
+    - Type `قل هو` to find "قل هو الله أحد"
+  </Step>
+
+  <Step title="Select from results">
+    A dropdown will appear showing matching verses with:
+    - The verse reference (Surah and Ayah number)
+    - The full verse text with highlighting
+    - Up to 10 matching results
+  </Step>
+
+  <Step title="Insert the verse">
+    Click on any result to insert it. The verse will be:
+    - Wrapped in decorative brackets: ﴿...﴾
+    - Colored green (#16a34a)
+    - Followed by the reference: [السورة رقم_الآية]
+  </Step>
+</Steps>
+
+### Example
+
+If you type `/الحمد لله` and select the first result, you'll get:
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  ﴿الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ﴾ [الفاتحة 2]
 </Note>
+
+### 4. Format Your Text
+
+Use the toolbar at the top to format your content:
+
+- **Headings**: Click the heading dropdown to select H1-H6
+- **Bold**: Click **B** or press `Cmd+B` (Mac) / `Ctrl+B` (Windows)
+- **Italic**: Click *I* or press `Cmd+I` / `Ctrl+I`
+- **Lists**: Create bullet points or numbered lists
+- **Alignment**: Align text right, left, center, or justify
+
+### 5. Save Your Work
+
+Your document is automatically saved to your browser's IndexedDB every few seconds thanks to the auto-save feature. Look for the save status indicator in the toolbar:
+
+- **"Saving..."** - Changes are being saved
+- **"Saved"** - All changes are stored
+
+### 6. Export Your Document
+
+When you're ready to share or archive your work:
+
+<Steps>
+  <Step title="Open export menu">
+    Click the **Download** icon in the toolbar to open the export dropdown
+  </Step>
+
+  <Step title="Choose format">
+    Select your preferred format:
+    - **PDF** - Opens print dialog for saving as PDF
+    - **HTML** - Downloads standalone HTML file with embedded styles
+    - **Markdown** - Plain text format for version control
+    - **JSON** - Complete editor state for backup
+  </Step>
+
+  <Step title="Save the file">
+    The file will be downloaded with a timestamp in the name, e.g., `مرحباً بك_1710445200000.pdf`
+  </Step>
+</Steps>
+
+## What's Next?
+
+Now that you've created your first document, explore more features:
+
+<CardGroup cols={2}>
+  <Card title="Advanced Formatting" icon="paintbrush" href="/usage/formatting">
+    Learn about all formatting options, shortcuts, and styling
+  </Card>
+
+  <Card title="Page Management" icon="folder" href="/features/page-management">
+    Create, organize, and manage multiple documents
+  </Card>
+
+  <Card title="Quran Autocomplete" icon="book-quran" href="/features/quran-autocomplete">
+    Master the fuzzy search and verse insertion features
+  </Card>
+
+  <Card title="Export Options" icon="file-export" href="/usage/exporting">
+    Deep dive into all export formats and use cases
+  </Card>
+</CardGroup>
+
+## Common Issues
+
+<AccordionGroup>
+  <Accordion title="The autocomplete doesn't show any results">
+    Make sure you've configured the `VITE_DATA_URL` environment variable to point to your Quran data JSON file. See the [Installation Guide](/installation) for details.
+  </Accordion>
+
+  <Accordion title="My changes aren't being saved">
+    Check your browser's storage settings. Kamil uses IndexedDB, which may be disabled in private/incognito mode or blocked by browser extensions.
+  </Accordion>
+
+  <Accordion title="Arabic text appears incorrectly">
+    Ensure your browser supports RTL (right-to-left) text. Modern browsers handle this automatically, but check that you haven't disabled directional text support.
+  </Accordion>
+
+  <Accordion title="Export to PDF doesn't preserve Arabic text">
+    This can happen if the Amiri font doesn't load in the print dialog. Make sure you're connected to the internet when exporting, as the font is loaded from Google Fonts.
+  </Accordion>
+</AccordionGroup>
+
+## Need Help?
+
+<Card title="Join the Community" icon="github" href="https://github.com/benotsman-youssuf/kamil">
+  Report issues, request features, or contribute to the project on GitHub
+</Card>

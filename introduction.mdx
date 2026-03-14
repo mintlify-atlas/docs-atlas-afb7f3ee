@@ -1,0 +1,117 @@
+---
+title: Introduction
+description: Welcome to Kamil - an advanced Arabic text editor with integrated Quran autocomplete
+---
+
+# Welcome to Kamil (كمّل)
+
+Kamil is a modern Arabic text editor built specifically for Islamic content creators, scholars, and students. It seamlessly integrates the complete Quran with an intuitive autocomplete system, allowing you to insert verses without ever leaving your writing flow.
+
+## What is Kamil?
+
+Kamil (كمّل) means "complete" or "perfect" in Arabic, reflecting the editor's mission to provide a complete solution for writing Islamic content. Instead of switching between applications to copy Quranic verses, Kamil brings the entire Quran directly into your editor with intelligent search and autocomplete.
+
+<Note>
+  The name "كمّل" embodies the editor's purpose: to help you complete your writing with the perfect verses from the Quran.
+</Note>
+
+## Why Kamil?
+
+Writing Islamic content often requires frequent references to Quranic verses. Traditional workflows involve:
+
+- Switching to a separate Quran app or website
+- Searching for the desired verse
+- Copying the text
+- Returning to your editor
+- Pasting and formatting
+
+Kamil eliminates this friction entirely. Simply type `/` followed by any part of the verse, and the editor will instantly suggest matching verses with fuzzy search.
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Quran Autocomplete" icon="book-quran">
+    Type `/` to trigger intelligent verse search with fuzzy matching across all 6,236 verses
+  </Card>
+  
+  <Card title="Rich Text Editor" icon="pen-to-square">
+    Full-featured editor built on PlateJS with support for formatting, tables, code blocks, and more
+  </Card>
+  
+  <Card title="Offline-First" icon="database">
+    All Quran data stored locally in IndexedDB - works completely offline
+  </Card>
+  
+  <Card title="RTL Support" icon="align-right">
+    Native right-to-left text support optimized for Arabic writing
+  </Card>
+  
+  <Card title="Export & Print" icon="file-export">
+    Export your documents to PDF with proper Arabic font rendering
+  </Card>
+  
+  <Card title="Modern Stack" icon="react">
+    Built with React, TypeScript, and Tailwind CSS for a smooth experience
+  </Card>
+</CardGroup>
+
+## Target Audience
+
+Kamil is designed for:
+
+- **Islamic Scholars**: Writing tafsir, research papers, or educational content
+- **Content Creators**: Creating Islamic blog posts, articles, or social media content
+- **Students**: Taking notes, writing essays, or preparing presentations
+- **Anyone**: Writing in Arabic with frequent Quranic references
+
+## Technology Stack
+
+Kamil is built with modern web technologies:
+
+- **React 19** - UI framework
+- **TypeScript** - Type-safe development
+- **PlateJS** - Powerful rich text editor framework
+- **Dexie.js** - IndexedDB wrapper for offline storage
+- **Tailwind CSS** - Utility-first styling
+- **Vite** - Fast build tool and dev server
+- **Radix UI** - Accessible component primitives
+- **Framer Motion** - Smooth animations
+
+<Note>
+  Kamil uses the **Amiri** font family, a classical Arabic typeface that provides excellent readability for Quranic text.
+</Note>
+
+## How It Works
+
+Kamil stores the complete Quran text locally in your browser using IndexedDB. When you trigger autocomplete with `/`, it performs fuzzy search across all verses without tashkeel (diacritics) for maximum flexibility, then displays results with full tashkeel for accurate rendering.
+
+The autocomplete system uses **microfuzz** for lightning-fast fuzzy matching, allowing you to find verses even if you only remember a few words or make minor spelling variations.
+
+## Browser Support
+
+Kamil works in all modern browsers:
+
+- Chrome/Edge (recommended)
+- Firefox
+- Safari
+- Opera
+
+A Chrome extension is also available for enhanced functionality.
+
+## Open Source
+
+Kamil is open source and welcomes contributions from the community. The project is hosted on GitHub:
+
+[github.com/benotsman-youssuf/kamil](https://github.com/benotsman-youssuf/kamil)
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Get Kamil set up on your machine
+  </Card>
+  
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Start writing your first document with Quran autocomplete
+  </Card>
+</CardGroup>

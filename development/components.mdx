@@ -1,0 +1,450 @@
+---
+title: 'Components'
+description: 'Component hierarchy and key components in the Kamil editor'
+icon: 'puzzle-piece'
+---
+
+## Component Hierarchy
+
+```mermaid
+graph TD
+    A[App.tsx] --> B[SideBar Layout]
+    B --> C[SidebarProvider]
+    C --> D[AppSidebar]
+    C --> E[SidebarInset]
+    E --> F[Header]
+    E --> G[EditorLayout]
+    G --> H[Plate Provider]
+    H --> I[FixedToolbar]
+    H --> J[EditorContent]
+    I --> K[EditorToolbar]
+    D --> L[AddPageDialog]
+    D --> M[PageActions]
+```
+
+## Main Layout Components
+
+### SideBar (Main Layout)
+
+The primary layout component that orchestrates the entire editor interface.
+
+```typescript title="src/layout/Sidebar.tsx" {18-37}
+export default function SideBar() {
+  const [pageContent, setPageContent] = useState<string>();
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const { id } = useParams();
+  const editor = usePlateEditor({
+    plugins: editorPlugins,
+    value: [],
+  });
+
+  // Auto-save function with debouncing
+  const savePage = useCallback(async () => {
+    try {
+      setSaveState("saving");
+      const content = JSON.stringify(editor.children);
+      await db.pages.update(Number(id), {
+        content,
+        updatedAt: new Date().toISOString(),
+      });
+      setSaveState("saved");
+    } catch (error) {
+      setSaveState("error");
+    }
+  }, [id, editor.children]);
+
+  const debouncedSave = useRef(
+    debounce((save: () => void) => save(), 750)
+  ).current;
+
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        <header>{/* ... */}</header>
+        <EditorLayout editor={editor} onChange={() => debouncedSave(savePage)} />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+```
+
+<Note>
+**Auto-save**: Changes are automatically saved 750ms after the user stops typing.
+</Note>
+
+### AppSidebar
+
+The sidebar displays all pages and provides navigation.
+
+```typescript title="src/components/app-sidebar.tsx" {9-23}
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const pages = usePages();
+  const location = useLocation();
+
+  // Sort pages: pinned first
+  const sortedPages = pages?.sort((a, b) => {
+    if (a.isPinned === b.isPinned) return 0;
+    return a.isPinned ? -1 : 1;
+  });
+
+  return (
+    <Sidebar className="border-r-0 bg-gradient-to-b from-muted/50">
+      <SidebarHeader>
+        <Link to="/">
+          <img src="/logo.png" alt="Logo" />
+        </Link>
+        <AddPageDialog />
+      </SidebarHeader>
+      
+      <SidebarContent>
+        {sortedPages?.map((page) => (
+          <PageItem key={page.id} page={page} />
+        ))}
+      </SidebarContent>
+    </Sidebar>
+  );
+}
+```
+
+**Features:**
+- Real-time page list updates with `usePages()` hook
+- Pin/unpin pages
+- Page actions (rename, delete)
+- Active page highlighting
+
+## Editor Components
+
+### EditorLayout
+
+Wrapper component that provides the PlateJS context.
+
+```typescript title="src/components/editor/EditorLayout.tsx"
+interface EditorLayoutProps {
+  className?: string;
+  editor: any;
+  onChange?: (value: any[]) => void;
+}
+
+export function EditorLayout({
+  className = "",
+  editor,
+  onChange,
+}: EditorLayoutProps) {
+  return (
+    <div className={`${className}`}>
+      <Plate editor={editor} onChange={({ value }) => onChange?.(value)}>
+        <FixedToolbar className="w-fit max-w-[calc(100%-2rem)] mx-auto">
+          <EditorToolbar editor={editor} />
+        </FixedToolbar>
+        <EditorContent />
+      </Plate>
+    </div>
+  );
+}
+```
+
+### EditorToolbar
+
+Provides formatting controls for the editor.
+
+```typescript title="src/components/editor/EditorToolbar.tsx"
+export function EditorToolbar({ editor }: EditorToolbarProps) {
+  return (
+    <div className="flex items-center">
+      <div className="flex items-center border-r border-gray-700">
+        <MarkToolbarButton nodeType="bold" tooltip="Bold (⌘+B)">
+          <Bold className="w-5 h-5" />
+        </MarkToolbarButton>
+        <MarkToolbarButton nodeType="italic" tooltip="Italic (⌘+I)">
+          <Italic className="w-5 h-5" />
+        </MarkToolbarButton>
+        <MarkToolbarButton nodeType="underline" tooltip="Underline (⌘+U)">
+          <Underline className="w-5 h-5" />
+        </MarkToolbarButton>
+      </div>
+      
+      <AlignToolbarButton />
+      <FontSizeToolbarButton />
+      <ExportDropdown editor={editor} />
+    </div>
+  );
+}
+```
+
+**Toolbar Features:**
+- Bold, Italic, Underline
+- Text alignment (left, center, right, justify)
+- Font size control
+- Export options (PDF, HTML, JSON, Markdown)
+
+### EditorContent
+
+The actual editable area with RTL support.
+
+```typescript title="src/components/editor/EditorContent.tsx"
+export function EditorContent({
+  placeholder = "اكتب  /  ﻹدراج آية",
+  className = "",
+}: EditorContentProps) {
+  return (
+    <div className={cn("prose max-w-none", className)}>
+      <EditorContainer>
+        <Editor
+          placeholder={placeholder}
+          className="h-[calc(100dvh-5.1rem)] p-6"
+          style={{
+            lineHeight: "1.6",
+            fontSize: "1.3rem",
+            direction: "rtl",
+            textAlign: "right",
+          }}
+        />
+      </EditorContainer>
+    </div>
+  );
+}
+```
+
+<Warning>
+The editor is specifically configured for RTL (right-to-left) text direction for Arabic support.
+</Warning>
+
+## Quran Autocomplete Component
+
+### SlashInputElement
+
+The most distinctive feature - Quran verse autocomplete.
+
+```typescript title="src/components/ui/slash-node.tsx" {52-62}
+const groups: Group[] = quran.map((item: Aya) => ({
+  ...item,
+  onSelect: (editor: PlateEditor, value: string, color = "#16a34a") => {
+    const fontSize = editor.api.marks()?.[KEYS.fontSize];
+    editor.tf.addMarks({ color });
+    editor.tf.addMarks({ fontSize });
+    editor.tf.insertText(` ﴿${value}﴾ [${item.surah} ${item.aya}] `);
+    editor.tf.removeMark("color");
+  },
+}));
+
+export function SlashInputElement(
+  props: PlateElementProps<TComboboxInputElement>
+) {
+  const { editor, element } = props;
+  const [value, setValue] = React.useState("");
+  
+  const filteredResults = useFuzzySearchList({
+    list: groups,
+    queryText: value,
+    getText: (item: Group) => [item.textNoTashkeel],
+    mapResultItem: ({ item, matches: [highlightRanges] }) => ({
+      item,
+      highlightRanges,
+    }),
+  }).slice(0, 10);
+  
+  return (
+    <PlateElement {...props} as="span">
+      <InlineCombobox element={element} trigger="/">
+        <span>﴿<InlineComboboxInput className="bg-green-50" />﴾</span>
+        
+        <InlineComboboxContent>
+          {filteredResults.map(({ item, highlightRanges }) => (
+            <InlineComboboxItem
+              key={item.id}
+              onClick={() => item.onSelect(editor, item.textTashkeel)}
+            >
+              <span>{item.surah} {item.aya}</span>
+              <Highlight text={item.textTashkeel} ranges={highlightRanges} />
+            </InlineComboboxItem>
+          ))}
+        </InlineComboboxContent>
+      </InlineCombobox>
+    </PlateElement>
+  );
+}
+```
+
+**Key Features:**
+- Triggered by `/` character
+- Fuzzy search with `@nozbe/microfuzz`
+- Displays Surah name and Aya number
+- Highlights matching text
+- Inserts verse with green color and decorative brackets ﴿﴾
+- Limits results to 10 for performance
+
+<CodeGroup>
+```typescript Interface Definition
+interface Aya {
+  surah: string;
+  aya: number;
+  textNoTashkeel: string;   // Without diacritics (for search)
+  textMinTashkeel: string;  // Minimal diacritics
+  textTashkeel: string;     // Full diacritics (displayed)
+}
+```
+
+```typescript Usage
+// User types: /الحمد
+// Results show matching verses
+// On selection: inserts ﴿ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ﴾ [الفاتحة 2]
+```
+</CodeGroup>
+
+## Utility Components
+
+### SaveStatus
+
+Animated indicator showing save state.
+
+```typescript title="src/components/SaveStatus.tsx"
+export type SaveState = "idle" | "saving" | "saved" | "error";
+
+export function SaveStatus({ state }: SaveStatusProps) {
+  return (
+    <AnimatePresence mode="wait">
+      {state !== "idle" && (
+        <motion.div
+          initial={{ opacity: 0, y: -5 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -5 }}
+        >
+          {state === "saving" && (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>حفظ تلقائي...</span>
+            </>
+          )}
+          {state === "saved" && (
+            <>
+              <Check className="w-3.5 h-3.5 text-green-500" />
+              <span>تم الحفظ</span>
+            </>
+          )}
+          {state === "error" && (
+            <>
+              <AlertCircle className="w-3.5 h-3.5 text-red-500" />
+              <span>فشل الحفظ</span>
+            </>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+```
+
+### PageActions
+
+Dropdown menu for page management.
+
+```typescript title="src/components/PageActions.tsx"
+export function PageActions({ page, isActive }: PageActionsProps) {
+  const handleTogglePin = async () => {
+    await db.pages.update(page.id, {
+      isPinned: !page.isPinned,
+    });
+  };
+
+  const handleDelete = async () => {
+    if (page.id === 1) {
+      toast.error("لا يمكن حذف الصفحة الرئيسية");
+      return;
+    }
+    await db.pages.delete(page.id);
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger>{/* ... */}</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem onClick={handleTogglePin}>
+          {page.isPinned ? "إلغاء التثبيت" : "تثبيت"}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setShowRenameDialog(true)}>
+          إعادة تسمية
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setShowDeleteDialog(true)}>
+          حذف
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+```
+
+## UI Component Library
+
+### shadcn/ui Components
+
+Kamil uses shadcn/ui components built on Radix UI:
+
+<CardGroup cols={3}>
+  <Card title="Form Controls" icon="input-text">
+    - Button
+    - Input
+    - Checkbox
+    - Label
+  </Card>
+  
+  <Card title="Overlays" icon="layer-group">
+    - Dialog
+    - Dropdown Menu
+    - Popover
+    - Tooltip
+  </Card>
+  
+  <Card title="Layout" icon="table-layout">
+    - Sidebar
+    - Separator
+    - Scroll Area
+    - Card
+  </Card>
+</CardGroup>
+
+All components are located in `src/components/ui/` and can be customized via Tailwind classes.
+
+## Component Props and Interfaces
+
+### Common Patterns
+
+```typescript
+// Layout component props
+interface EditorLayoutProps {
+  className?: string;
+  editor: any;
+  onChange?: (value: any[]) => void;
+}
+
+// Page action props
+interface PageActionsProps {
+  page: Page;
+  isActive?: boolean;
+}
+
+// Save status props
+interface SaveStatusProps {
+  state: SaveState;
+}
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="TypeScript First" icon="code">
+    All components use TypeScript with proper type definitions
+  </Card>
+  
+  <Card title="Composition" icon="layer-group">
+    Components are composed from smaller, reusable pieces
+  </Card>
+  
+  <Card title="Accessibility" icon="universal-access">
+    Radix UI components ensure ARIA compliance
+  </Card>
+  
+  <Card title="Performance" icon="gauge-high">
+    Debouncing and memoization prevent unnecessary re-renders
+  </Card>
+</CardGroup>

@@ -1,0 +1,162 @@
+---
+title: "Writing in Kamil"
+description: "Master the basics of writing and creating content in Kamil"
+icon: "pen"
+---
+
+## Overview
+
+Kamil provides a powerful yet intuitive writing environment designed specifically for Islamic content creation. The editor combines modern text editing features with seamless Quran verse integration.
+
+## Creating a New Page
+
+To start writing, you'll need to create a new page:
+
+<Steps>
+  <Step title="Open the Add Page Dialog">
+    Click the "إضافة صفحة" (Add Page) button in the sidebar. This button features a plus icon and is prominently displayed for easy access.
+  </Step>
+  
+  <Step title="Enter Page Name">
+    In the dialog that appears, enter a meaningful name for your page in the "اسم الصفحة" (Page Name) field.
+    
+    <Tip>
+      Choose descriptive names that help you identify the content later, such as "Friday Khutbah - March 2024" or "Tafsir Notes - Surah Al-Baqarah".
+    </Tip>
+  </Step>
+  
+  <Step title="Create and Start Writing">
+    Click "إضافة الصفحة" (Add Page) to create the page. You'll be automatically navigated to your new page where you can start writing immediately.
+  </Step>
+</Steps>
+
+## Understanding the Editor Interface
+
+The Kamil editor is divided into several key areas:
+
+### Writing Area
+
+The main content area is where you'll do most of your writing. It features:
+
+- **Generous spacing**: Wide margins (160px on each side) provide a focused, distraction-free writing experience
+- **RTL support**: Full right-to-left text support for Arabic content
+- **Clean design**: Minimalist interface keeps your focus on the content
+- **Responsive layout**: Automatically adjusts to different screen sizes
+
+### Toolbar
+
+The toolbar at the top of the editor provides quick access to formatting options:
+
+- **Text formatting**: Bold, italic, and underline buttons
+- **Alignment controls**: Left, center, right, and justify alignment
+- **Font size**: Adjustable font size with +/- controls (8-100px range)
+- **Export options**: Quick access to export your content (mobile view)
+
+<Note>
+  The toolbar is context-aware and shows formatting that applies to your current selection or cursor position.
+</Note>
+
+## Auto-Save Functionality
+
+Kamil automatically saves your work as you type, so you never have to worry about losing your content.
+
+### How Auto-Save Works
+
+- **Debounced saving**: Changes are saved automatically after a brief pause in typing
+- **Local database**: All content is stored locally in IndexedDB using Dexie.js
+- **Instant updates**: The `updatedAt` timestamp is refreshed with each save
+- **No manual save needed**: Simply write, and Kamil handles the rest
+
+<Info>
+  Your content is stored locally on your device. Make sure to export important documents for backup purposes.
+</Info>
+
+## Working with Multiple Pages
+
+Kamil allows you to organize your work across multiple pages:
+
+### Page Navigation
+
+- Each page appears in the sidebar with its name
+- Click any page to switch to it instantly
+- The current page is highlighted in the sidebar
+- Page metadata (creation and update times) is automatically tracked
+
+### Page Management
+
+<AccordionGroup>
+  <Accordion title="Viewing Page Details">
+    Each page stores:
+    - **Name**: The title you gave the page
+    - **Content**: The editor state in JSON format
+    - **Created At**: Timestamp of when the page was created
+    - **Updated At**: Timestamp of the last modification
+  </Accordion>
+  
+  <Accordion title="Organizing Your Work">
+    Best practices for managing multiple pages:
+    - Use clear, descriptive names
+    - Create separate pages for different topics or projects
+    - Consider using date prefixes for chronological content
+    - Keep related content on the same page for easier reference
+  </Accordion>
+</AccordionGroup>
+
+## Practical Tips for Content Creation
+
+### Start with Structure
+
+Before diving into writing:
+
+1. **Outline your content**: Use headings to create a structure
+2. **Plan sections**: Think about how you'll organize your ideas
+3. **Consider your audience**: Write with your readers in mind
+
+### Efficient Writing
+
+<Tip>
+  Use keyboard shortcuts for common formatting actions. This keeps your hands on the keyboard and maintains your writing flow.
+</Tip>
+
+### Working with Arabic Text
+
+Kamil is optimized for Arabic content:
+
+- **Amiri font**: Beautiful, readable Arabic typography
+- **RTL layout**: Proper right-to-left text direction throughout
+- **Mixed content**: Seamlessly mix Arabic and English text
+- **Verse integration**: Special formatting for Quran verses (see [Inserting Quran Verses](/usage/inserting-quran))
+
+### Content Organization
+
+```plaintext
+Recommended page structure:
+
+1. Title (H1)
+2. Introduction (paragraph)
+3. Main sections (H2)
+   - Subsections (H3)
+   - Content paragraphs
+   - Quran verses with references
+4. Conclusion (paragraph)
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Insert Quran Verses" icon="book-quran" href="/usage/inserting-quran">
+    Learn how to add Quranic verses with autocomplete
+  </Card>
+  
+  <Card title="Format Your Text" icon="text" href="/usage/formatting">
+    Explore all formatting options available in the editor
+  </Card>
+  
+  <Card title="Export Your Work" icon="download" href="/usage/exporting">
+    Save your content in various formats
+  </Card>
+  
+  <Card title="Keyboard Shortcuts" icon="keyboard" href="/usage/keyboard-shortcuts">
+    Speed up your workflow with shortcuts
+  </Card>
+</CardGroup>

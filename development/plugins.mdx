@@ -1,0 +1,472 @@
+---
+title: 'PlateJS Plugins'
+description: 'Understanding the PlateJS plugin system and custom configurations'
+icon: 'plug'
+---
+
+## Overview
+
+Kamil uses **PlateJS v49.x**, a plugin-based rich text editor framework built on top of Slate. The modular plugin architecture allows you to add, remove, and configure editor features easily.
+
+<Note>
+PlateJS is the core of Kamil's editing capabilities. All text formatting, autocomplete, and content manipulation happens through plugins.
+</Note>
+
+## Plugin System Architecture
+
+```mermaid
+graph LR
+    A[Editor Instance] --> B[Plugin Array]
+    B --> C[Basic Plugins]
+    B --> D[Custom Kits]
+    D --> E[SlashKit]
+    D --> F[AlignKit]
+    D --> G[FontKit]
+    C --> H[BoldPlugin]
+    C --> I[ItalicPlugin]
+    C --> J[UnderlinePlugin]
+```
+
+## Installed PlateJS Plugins
+
+Kamil has the following PlateJS packages installed:
+
+<AccordionGroup>
+  <Accordion title="Core & Basic Plugins">
+    ```json
+    "@platejs/core": "^49.1.13",
+    "@platejs/basic-nodes": "^49.0.0",
+    "@platejs/basic-styles": "^49.0.0",
+    "platejs": "^49.1.13"
+    ```
+    
+    - Core editor functionality
+    - Paragraph nodes
+    - Bold, italic, underline styles
+  </Accordion>
+  
+  <Accordion title="Rich Content Plugins">
+    ```json
+    "@platejs/callout": "^49.0.0",
+    "@platejs/code-block": "^49.0.0",
+    "@platejs/list": "^49.2.0",
+    "@platejs/table": "^49.1.13",
+    "@platejs/media": "^49.0.0",
+    "@platejs/link": "^49.1.1",
+    "@platejs/emoji": "^49.0.0",
+    "@platejs/date": "^49.0.2"
+    ```
+    
+    - Callouts and alerts
+    - Syntax-highlighted code blocks
+    - Ordered and unordered lists
+    - Tables
+    - Images, videos, audio
+    - Links
+    - Emoji picker
+    - Date picker
+  </Accordion>
+  
+  <Accordion title="Layout & Formatting">
+    ```json
+    "@platejs/layout": "^49.2.1",
+    "@platejs/indent": "^49.0.0",
+    "@platejs/toggle": "^49.0.0",
+    "@platejs/toc": "^49.0.0",
+    "@platejs/resizable": "^49.0.0"
+    ```
+    
+    - Column layouts
+    - Indentation
+    - Collapsible sections
+    - Table of contents
+    - Resizable elements
+  </Accordion>
+  
+  <Accordion title="Interactive Features">
+    ```json
+    "@platejs/slash-command": "^49.0.0",
+    "@platejs/combobox": "^49.0.0",
+    "@platejs/mention": "^49.0.0",
+    "@platejs/comment": "^49.0.0",
+    "@platejs/suggestion": "^49.0.0"
+    ```
+    
+    - Slash commands (used for Quran autocomplete)
+    - Inline combobox
+    - @mentions
+    - Comments and discussions
+    - Track changes
+  </Accordion>
+  
+  <Accordion title="Advanced Features">
+    ```json
+    "@platejs/ai": "^49.1.12",
+    "@platejs/markdown": "^49.2.1",
+    "@platejs/math": "^49.0.0",
+    "@platejs/dnd": "^49.2.2",
+    "@platejs/selection": "^49.1.12",
+    "@platejs/floating": "^49.0.0"
+    ```
+    
+    - AI-powered features
+    - Markdown shortcuts
+    - LaTeX math equations
+    - Drag and drop
+    - Multi-block selection
+    - Floating toolbars
+  </Accordion>
+</AccordionGroup>
+
+## Active Editor Configuration
+
+### Current Plugin Setup
+
+```typescript title="src/constants/editor.ts"
+import { BoldPlugin, ItalicPlugin, UnderlinePlugin } from "@platejs/basic-nodes/react";
+import { AlignKit } from '@/components/editor/plugins/align-kit';
+import { SlashKit } from "@/components/editor/plugins/slash-kit";
+import { FontKit } from '@/components/editor/plugins/font-kit';
+
+export const editorPlugins = [
+  BoldPlugin,
+  ItalicPlugin,
+  UnderlinePlugin,
+  ...AlignKit,
+  ...SlashKit,
+  ...FontKit
+];
+```
+
+<Note>
+This is the minimal active configuration. Many plugins are installed but not yet activated in the editor.
+</Note>
+
+## Custom Plugin Kits
+
+### SlashKit - Quran Autocomplete
+
+Custom configuration of slash command plugin for Quran verse insertion.
+
+```typescript title="src/components/editor/plugins/slash-kit.tsx"
+import { SlashInputPlugin, SlashPlugin } from '@platejs/slash-command/react';
+import { KEYS } from 'platejs';
+import { SlashInputElement } from '@/components/ui/slash-node';
+
+export const SlashKit = [
+  SlashPlugin.configure({
+    options: {
+      triggerQuery: (editor) =>
+        !editor.api.some({
+          match: { type: editor.getType(KEYS.codeBlock) },
+        }),
+    },
+  }),
+  SlashInputPlugin.withComponent(SlashInputElement),
+];
+```
+
+**Key Features:**
+- Triggers on `/` character
+- Disabled inside code blocks
+- Uses custom `SlashInputElement` component
+- Integrates with Quran verse data
+
+### AlignKit - Text Alignment
+
+Enables text alignment options for paragraphs and headings.
+
+```typescript title="src/components/editor/plugins/align-kit.tsx"
+import { TextAlignPlugin } from '@platejs/basic-styles/react';
+import { KEYS } from 'platejs';
+
+export const AlignKit = [
+  TextAlignPlugin.configure({
+    inject: {
+      nodeProps: {
+        defaultNodeValue: 'start',
+        nodeKey: 'align',
+        styleKey: 'textAlign',
+        validNodeValues: ['start', 'left', 'center', 'right', 'end', 'justify'],
+      },
+      targetPlugins: [...KEYS.heading, KEYS.p, KEYS.img, KEYS.mediaEmbed],
+    },
+  }),
+];
+```
+
+**Alignment Options:**
+- `start` - Default (RTL = right, LTR = left)
+- `left` - Force left align
+- `center` - Center align
+- `right` - Force right align
+- `end` - Opposite of start
+- `justify` - Justify text
+
+**Applies to:**
+- Headings (h1-h6)
+- Paragraphs
+- Images
+- Media embeds
+
+### FontKit - Typography Controls
+
+Provides font customization capabilities.
+
+```typescript title="src/components/editor/plugins/font-kit.tsx"
+import {
+  FontBackgroundColorPlugin,
+  FontColorPlugin,
+  FontFamilyPlugin,
+  FontSizePlugin,
+} from '@platejs/basic-styles/react';
+import { KEYS } from 'platejs';
+
+const options = {
+  inject: { targetPlugins: [KEYS.p] },
+};
+
+export const FontKit = [
+  FontColorPlugin.configure({
+    inject: {
+      ...options.inject,
+      nodeProps: {
+        defaultNodeValue: 'black',
+      },
+    },
+  }),
+  FontBackgroundColorPlugin.configure(options),
+  FontSizePlugin.configure(options),
+  FontFamilyPlugin.configure(options),
+];
+```
+
+**Font Controls:**
+- Text color (default: black)
+- Background color (highlighting)
+- Font size
+- Font family
+
+## Plugin Configuration Patterns
+
+### Basic Plugin Usage
+
+```typescript
+import { BoldPlugin } from '@platejs/basic-nodes/react';
+
+// No configuration needed
+const plugins = [BoldPlugin];
+```
+
+### Plugin with Configuration
+
+```typescript
+import { SomePlugin } from '@platejs/some-plugin/react';
+
+const plugins = [
+  SomePlugin.configure({
+    options: {
+      // Plugin-specific options
+    },
+    handlers: {
+      // Event handlers
+    },
+  }),
+];
+```
+
+### Plugin with Custom Component
+
+```typescript
+import { SlashInputPlugin } from '@platejs/slash-command/react';
+import { CustomSlashComponent } from './CustomSlashComponent';
+
+const plugins = [
+  SlashInputPlugin.withComponent(CustomSlashComponent),
+];
+```
+
+## Adding New Plugins
+
+### Step 1: Install Plugin Package
+
+```bash
+npm install @platejs/blockquote
+```
+
+### Step 2: Create Plugin Kit (Optional)
+
+```typescript title="src/components/editor/plugins/blockquote-kit.tsx"
+import { BlockquotePlugin } from '@platejs/blockquote/react';
+
+export const BlockquoteKit = [
+  BlockquotePlugin.configure({
+    // Configuration options
+  }),
+];
+```
+
+### Step 3: Add to Editor Configuration
+
+```typescript title="src/constants/editor.ts"
+import { BlockquoteKit } from '@/components/editor/plugins/blockquote-kit';
+
+export const editorPlugins = [
+  BoldPlugin,
+  ItalicPlugin,
+  UnderlinePlugin,
+  ...AlignKit,
+  ...SlashKit,
+  ...FontKit,
+  ...BlockquoteKit, // Add new plugin
+];
+```
+
+### Step 4: Add UI Component (If Needed)
+
+```typescript title="src/components/ui/blockquote-node.tsx"
+import { PlateElement } from 'platejs/react';
+
+export function BlockquoteElement(props: PlateElementProps) {
+  return (
+    <PlateElement
+      {...props}
+      as="blockquote"
+      className="border-l-4 border-gray-300 pl-4 italic"
+    />
+  );
+}
+```
+
+### Step 5: Register Component
+
+```typescript
+import { BlockquotePlugin } from '@platejs/blockquote/react';
+import { BlockquoteElement } from '@/components/ui/blockquote-node';
+
+export const BlockquoteKit = [
+  BlockquotePlugin.withComponent(BlockquoteElement),
+];
+```
+
+## Available Plugin Kits in Codebase
+
+These plugin kits are created but not yet active:
+
+<CardGroup cols={2}>
+  <Card title="Basic Kits" icon="font">
+    - `basic-nodes-kit.tsx`
+    - `basic-marks-kit.tsx`
+    - `basic-blocks-kit.tsx`
+  </Card>
+  
+  <Card title="Content Kits" icon="file-lines">
+    - `callout-base-kit.tsx`
+    - `code-block-base-kit.tsx`
+    - `table-base-kit.tsx`
+    - `list-base-kit.tsx`
+  </Card>
+  
+  <Card title="Interactive Kits" icon="comment">
+    - `comment-kit.tsx`
+    - `mention-base-kit.tsx`
+    - `suggestion-kit.tsx`
+  </Card>
+  
+  <Card title="Layout Kits" icon="table-columns">
+    - `column-base-kit.tsx`
+    - `toggle-base-kit.tsx`
+    - `toc-base-kit.tsx`
+  </Card>
+  
+  <Card title="Media Kits" icon="image">
+    - `media-base-kit.tsx`
+    - `link-base-kit.tsx`
+  </Card>
+  
+  <Card title="Formatting Kits" icon="text-size">
+    - `indent-base-kit.tsx`
+    - `line-height-base-kit.tsx`
+    - `markdown-kit.tsx`
+  </Card>
+</CardGroup>
+
+## Plugin Development Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Modular Kits" icon="boxes-stacked">
+    Group related plugins into kits for easier management
+  </Card>
+  
+  <Card title="Type Safety" icon="shield-check">
+    Use TypeScript for plugin configurations
+  </Card>
+  
+  <Card title="Custom Components" icon="paintbrush">
+    Customize plugin UI with `withComponent()`
+  </Card>
+  
+  <Card title="Configuration" icon="sliders">
+    Use `configure()` for plugin-specific options
+  </Card>
+</CardGroup>
+
+## Editor API
+
+### Common Editor Operations
+
+```typescript
+// Get editor instance
+const editor = usePlateEditor({
+  plugins: editorPlugins,
+  value: [],
+});
+
+// Insert text
+editor.tf.insertText('Hello World');
+
+// Add mark (formatting)
+editor.tf.addMarks({ bold: true });
+
+// Remove mark
+editor.tf.removeMark('bold');
+
+// Get current marks
+const marks = editor.api.marks();
+
+// Set editor value
+editor.tf.setValue([/* nodes */]);
+
+// Get editor value
+const value = editor.children;
+```
+
+## Debugging Plugins
+
+### Check Active Plugins
+
+```typescript
+console.log('Active plugins:', editor.pluginList);
+```
+
+### Inspect Editor State
+
+```typescript
+console.log('Editor children:', editor.children);
+console.log('Current selection:', editor.selection);
+```
+
+### Plugin-Specific Debugging
+
+```typescript
+// Check if plugin is active
+const hasBold = editor.plugins.some(p => p.key === 'bold');
+
+// Get plugin configuration
+const boldPlugin = editor.plugins.find(p => p.key === 'bold');
+console.log('Bold config:', boldPlugin);
+```
+
+<Note>
+Use React DevTools to inspect the Plate component tree and see which plugins are rendering.
+</Note>

@@ -1,0 +1,310 @@
+---
+title: "Keyboard Shortcuts"
+description: "Complete reference for all keyboard shortcuts in Kamil"
+icon: "keyboard"
+---
+
+## Overview
+
+Kamil provides extensive keyboard shortcuts to speed up your workflow. These shortcuts work across all major platforms, with automatic detection of your operating system.
+
+<Note>
+  On macOS, `Cmd` is used. On Windows and Linux, `Ctrl` is used. The editor automatically detects your platform and applies the correct modifier key.
+</Note>
+
+## Text Formatting Shortcuts
+
+Quickly apply text formatting without leaving your keyboard:
+
+### Basic Marks
+
+| Action | Mac | Windows/Linux | Source |
+|--------|-----|---------------|--------|
+| **Bold** | `Cmd+B` | `Ctrl+B` | PlateJS Default |
+| **Italic** | `Cmd+I` | `Ctrl+I` | PlateJS Default |
+| **Underline** | `Cmd+U` | `Ctrl+U` | PlateJS Default |
+| **Code** | `Cmd+E` | `Ctrl+E` | `basic-marks-kit.tsx:23-26` |
+
+### Advanced Marks
+
+| Action | Mac | Windows/Linux | Source |
+|--------|-----|---------------|--------|
+| **Strikethrough** | `Cmd+Shift+X` | `Ctrl+Shift+X` | `basic-marks-kit.tsx:27-29` |
+| **Subscript** | `Cmd+,` | `Ctrl+,` | `basic-marks-kit.tsx:30-32` |
+| **Superscript** | `Cmd+.` | `Ctrl+.` | `basic-marks-kit.tsx:33-35` |
+| **Highlight** | `Cmd+Shift+H` | `Ctrl+Shift+H` | `basic-marks-kit.tsx:36-39` |
+
+<Tip>
+  You can combine multiple text marks. For example, select text and press `Cmd+B` then `Cmd+I` to make it both bold and italic.
+</Tip>
+
+## Block Type Shortcuts
+
+Convert paragraphs to different block types:
+
+### Headings
+
+| Block Type | Mac | Windows/Linux | Default Size | Source |
+|------------|-----|---------------|--------------|--------|
+| **Heading 1** | `Cmd+Alt+1` | `Ctrl+Alt+1` | 36px | `basic-blocks-kit.tsx:36` |
+| **Heading 2** | `Cmd+Alt+2` | `Ctrl+Alt+2` | 24px | `basic-blocks-kit.tsx:45` |
+| **Heading 3** | `Cmd+Alt+3` | `Ctrl+Alt+3` | 20px | `basic-blocks-kit.tsx:54` |
+| **Heading 4** | `Cmd+Alt+4` | `Ctrl+Alt+4` | Default | `basic-blocks-kit.tsx:63` |
+| **Heading 5** | `Cmd+Alt+5` | `Ctrl+Alt+5` | Default | `basic-blocks-kit.tsx:72` |
+| **Heading 6** | `Cmd+Alt+6` | `Ctrl+Alt+6` | Default | `basic-blocks-kit.tsx:81` |
+
+### Other Blocks
+
+| Block Type | Mac | Windows/Linux | Source |
+|------------|-----|---------------|--------|
+| **Blockquote** | `Cmd+Shift+.` | `Ctrl+Shift+.` | `basic-blocks-kit.tsx:85` |
+
+<Info>
+  When you press Enter on an empty heading, it automatically converts back to a paragraph. This is configured with the `break: { empty: 'reset' }` rule.
+</Info>
+
+## Navigation Shortcuts
+
+Standard text navigation shortcuts provided by PlateJS:
+
+### Cursor Movement
+
+| Action | Mac | Windows/Linux |
+|--------|-----|---------------|
+| Move to line start | `Cmd+←` | `Home` |
+| Move to line end | `Cmd+→` | `End` |
+| Move to document start | `Cmd+↑` | `Ctrl+Home` |
+| Move to document end | `Cmd+↓` | `Ctrl+End` |
+| Move word left | `Alt+←` | `Ctrl+←` |
+| Move word right | `Alt+→` | `Ctrl+→` |
+
+### Selection
+
+| Action | Mac | Windows/Linux |
+|--------|-----|---------------|
+| Select all | `Cmd+A` | `Ctrl+A` |
+| Select to line start | `Cmd+Shift+←` | `Shift+Home` |
+| Select to line end | `Cmd+Shift+→` | `Shift+End` |
+| Select word left | `Alt+Shift+←` | `Ctrl+Shift+←` |
+| Select word right | `Alt+Shift+→` | `Ctrl+Shift+→` |
+
+## Editor-Specific Shortcuts
+
+Custom shortcuts built into Kamil:
+
+### Font Size Adjustment
+
+When the font size input is focused:
+
+| Action | Keyboard Shortcut |
+|--------|------------------|
+| Increase size | `↑` (Arrow Up) |
+| Decrease size | `↓` (Arrow Down) |
+| Apply changes | `Enter` |
+| Cancel | `Escape` |
+
+**Source**: `font-size-toolbar-button.tsx:118-136`
+
+### Quran Verse Insertion
+
+While using the `/` autocomplete:
+
+| Action | Keyboard Shortcut |
+|--------|------------------|
+| Open autocomplete | `/` |
+| Navigate results | `↑` / `↓` (Arrow keys) |
+| Select verse | `Enter` |
+| Cancel insertion | `Escape` |
+
+**Source**: `slash-node.tsx:84-89`
+
+<Tip>
+  The `/` trigger for Quran verse insertion only activates when you type a forward slash in the editor. This won't interfere with normal text containing slashes.
+</Tip>
+
+## List and Indent Shortcuts
+
+Manage lists and indentation:
+
+| Action | Keyboard Shortcut |
+|--------|------------------|
+| Indent | `Tab` |
+| Outdent | `Shift+Tab` |
+| New list item | `Enter` |
+| Exit list | `Enter` (on empty item) |
+
+**Source**: `list-base-kit.tsx` and `indent-base-kit.tsx`
+
+## Custom Keyboard Shortcut Hook
+
+Kamil provides a `useKeyboardShortcut` hook for custom shortcuts:
+
+```typescript
+useKeyboardShortcut(
+  key: string,
+  callback: () => void,
+  ctrlKey = true
+)
+```
+
+### How It Works
+
+- Listens for keyboard events globally
+- Supports both `Ctrl` and `Cmd` (Meta) keys
+- Prevents default browser behavior
+- Can be used with or without modifier keys
+
+### Example Usage
+
+```typescript
+// Ctrl+S or Cmd+S to save
+useKeyboardShortcut('s', handleSave);
+
+// Just the 'F' key without Ctrl/Cmd
+useKeyboardShortcut('F', handleFind, false);
+```
+
+**Source**: `useKeyboardShortcut.ts:1-20`
+
+<Note>
+  The hook automatically handles both `ctrlKey` (Windows/Linux) and `metaKey` (Mac) for cross-platform compatibility.
+</Note>
+
+## PlateJS Default Shortcuts
+
+Kamil inherits many shortcuts from PlateJS:
+
+### Clipboard Operations
+
+| Action | Mac | Windows/Linux |
+|--------|-----|---------------|
+| Copy | `Cmd+C` | `Ctrl+C` |
+| Cut | `Cmd+X` | `Ctrl+X` |
+| Paste | `Cmd+V` | `Ctrl+V` |
+| Paste without formatting | `Cmd+Shift+V` | `Ctrl+Shift+V` |
+
+### Undo/Redo
+
+| Action | Mac | Windows/Linux |
+|--------|-----|---------------|
+| Undo | `Cmd+Z` | `Ctrl+Z` |
+| Redo | `Cmd+Shift+Z` | `Ctrl+Shift+Z` or `Ctrl+Y` |
+
+### Line Operations
+
+| Action | Keyboard Shortcut |
+|--------|------------------|
+| New line | `Enter` |
+| Soft break | `Shift+Enter` |
+| Delete line | Select line + `Delete/Backspace` |
+
+## Shortcut Tips and Best Practices
+
+<AccordionGroup>
+  <Accordion title="Learn Progressively">
+    Don't try to memorize all shortcuts at once. Start with the most common ones:
+    
+    1. Text formatting: `Cmd+B`, `Cmd+I`, `Cmd+U`
+    2. Headings: `Cmd+Alt+1`, `Cmd+Alt+2`, `Cmd+Alt+3`
+    3. Quran verses: `/` trigger
+    
+    Add more shortcuts to your workflow as you become comfortable.
+  </Accordion>
+  
+  <Accordion title="Use Shortcuts During Writing">
+    Shortcuts are most effective when used while actively writing. Stopping to use the toolbar breaks your flow, but shortcuts keep your hands on the keyboard.
+  </Accordion>
+  
+  <Accordion title="Practice Common Combinations">
+    Common workflows:
+    
+    - `Cmd+Alt+2` then type heading text
+    - Select text then `Cmd+B` to make it bold
+    - `/` then search for verse
+    - `Tab` to indent list items
+  </Accordion>
+  
+  <Accordion title="Customize Your Workflow">
+    If you find yourself repeatedly using certain shortcuts, make them part of your muscle memory by using them consistently.
+  </Accordion>
+</AccordionGroup>
+
+## Complete Shortcut Reference Table
+
+### Quick Reference
+
+Print-friendly complete list:
+
+| Category | Action | Mac | Windows/Linux |
+|----------|--------|-----|---------------|
+| **Text** | Bold | `Cmd+B` | `Ctrl+B` |
+| **Text** | Italic | `Cmd+I` | `Ctrl+I` |
+| **Text** | Underline | `Cmd+U` | `Ctrl+U` |
+| **Text** | Code | `Cmd+E` | `Ctrl+E` |
+| **Text** | Strikethrough | `Cmd+Shift+X` | `Ctrl+Shift+X` |
+| **Text** | Subscript | `Cmd+,` | `Ctrl+,` |
+| **Text** | Superscript | `Cmd+.` | `Ctrl+.` |
+| **Text** | Highlight | `Cmd+Shift+H` | `Ctrl+Shift+H` |
+| **Blocks** | Heading 1 | `Cmd+Alt+1` | `Ctrl+Alt+1` |
+| **Blocks** | Heading 2 | `Cmd+Alt+2` | `Ctrl+Alt+2` |
+| **Blocks** | Heading 3 | `Cmd+Alt+3` | `Ctrl+Alt+3` |
+| **Blocks** | Heading 4 | `Cmd+Alt+4` | `Ctrl+Alt+4` |
+| **Blocks** | Heading 5 | `Cmd+Alt+5` | `Ctrl+Alt+5` |
+| **Blocks** | Heading 6 | `Cmd+Alt+6` | `Ctrl+Alt+6` |
+| **Blocks** | Blockquote | `Cmd+Shift+.` | `Ctrl+Shift+.` |
+| **Lists** | Indent | `Tab` | `Tab` |
+| **Lists** | Outdent | `Shift+Tab` | `Shift+Tab` |
+| **Quran** | Open search | `/` | `/` |
+| **Edit** | Undo | `Cmd+Z` | `Ctrl+Z` |
+| **Edit** | Redo | `Cmd+Shift+Z` | `Ctrl+Y` |
+| **Edit** | Select All | `Cmd+A` | `Ctrl+A` |
+| **Edit** | Copy | `Cmd+C` | `Ctrl+C` |
+| **Edit** | Cut | `Cmd+X` | `Ctrl+X` |
+| **Edit** | Paste | `Cmd+V` | `Ctrl+V` |
+
+## Accessibility
+
+Kamil's keyboard shortcuts improve accessibility:
+
+- **Keyboard-first workflow**: Complete the editor without touching the mouse
+- **Screen reader friendly**: All shortcuts work with screen readers
+- **Standard conventions**: Follows common shortcut patterns from other editors
+- **Cross-platform**: Consistent behavior across operating systems
+
+## Shortcut Conflicts
+
+<AccordionGroup>
+  <Accordion title="Browser Shortcuts">
+    Some shortcuts may conflict with browser defaults:
+    
+    - `Cmd+T` (new tab)
+    - `Cmd+W` (close tab)
+    - `Cmd+N` (new window)
+    
+    Kamil avoids these common browser shortcuts to prevent conflicts.
+  </Accordion>
+  
+  <Accordion title="Operating System Shortcuts">
+    OS-level shortcuts always take precedence:
+    
+    - `Cmd+Space` (Spotlight on Mac)
+    - `Cmd+Tab` (app switcher)
+    - `Alt+Tab` (window switcher on Windows)
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Formatting Text" icon="text" href="/usage/formatting">
+    Learn about all formatting options these shortcuts control
+  </Card>
+  
+  <Card title="Insert Quran Verses" icon="book-quran" href="/usage/inserting-quran">
+    Master the `/` autocomplete for verses
+  </Card>
+  
+  <Card title="Writing Guide" icon="pen" href="/usage/writing">
+    Return to the writing guide
+  </Card>
+</CardGroup>

@@ -1,0 +1,269 @@
+---
+title: "Inserting Quran Verses"
+description: "Learn how to insert Quranic verses using Kamil's powerful autocomplete feature"
+icon: "book-quran"
+---
+
+## Overview
+
+Kamil's signature feature is its intelligent Quran verse autocomplete system. Simply type `/` followed by your search text, and Kamil will help you find and insert verses with proper formatting and references.
+
+## How to Insert a Verse
+
+<Steps>
+  <Step title="Trigger the Autocomplete">
+    In the editor, type a forward slash `/` at any position where you want to insert a verse.
+    
+    The autocomplete interface will appear, showing decorative ornaments `﴿﴾` with your cursor positioned between them.
+  </Step>
+  
+  <Step title="Search for Your Verse">
+    Start typing the verse text in Arabic (without tashkeel/diacritics). The search uses fuzzy matching, so you don't need to type the exact text.
+    
+    ```plaintext
+    Example: Type "الحمد لله" to find verses containing this phrase
+    ```
+    
+    <Info>
+      The search uses the `textNoTashkeel` field, making it easier to find verses without worrying about diacritical marks.
+    </Info>
+  </Step>
+  
+  <Step title="Browse Results">
+    A dropdown menu appears showing up to 10 matching verses. Each result displays:
+    
+    - **Surah and Ayah number** (in green, at the top)
+    - **Full verse text** (with tashkeel, matched portions highlighted)
+    - **Beautiful typography** using the Amiri font
+    
+    Navigate using:
+    - Arrow keys (up/down) to move between results
+    - Mouse hover to highlight a verse
+  </Step>
+  
+  <Step title="Select and Insert">
+    Click on your desired verse or press Enter when it's highlighted.
+    
+    The verse will be inserted with:
+    - Decorative ornaments: `﴿verse text﴾`
+    - Reference in brackets: `[Surah Ayah]`
+    - Green color for the verse text
+    - Proper spacing before and after
+  </Step>
+</Steps>
+
+## Understanding the Autocomplete UI
+
+### The Search Interface
+
+When you type `/`, you'll see:
+
+```plaintext
+﴿[your search text]﴾
+```
+
+This visual indicator:
+- Shows you're in verse insertion mode
+- Displays your search query between the ornaments
+- Has a green background to distinguish it from regular text
+- Inherits the current font size from your cursor position
+
+### The Results Dropdown
+
+The autocomplete dropdown features:
+
+<AccordionGroup>
+  <Accordion title="Verse Reference Display">
+    Each verse shows its reference in a small green text:
+    
+    ```plaintext
+    [Surah Number] [Ayah Number]
+    Example: 1 1 (Al-Fatihah, verse 1)
+    ```
+  </Accordion>
+  
+  <Accordion title="Highlighted Matches">
+    The search intelligently highlights matching portions of the verse text, making it easy to see why each result matched your query.
+  </Accordion>
+  
+  <Accordion title="RTL Layout">
+    The dropdown properly displays Arabic text in right-to-left direction with:
+    - Proper text alignment
+    - Correct spacing and line height
+    - Beautiful rendering of Arabic characters
+  </Accordion>
+  
+  <Accordion title="No Results State">
+    If no verses match your search, you'll see:
+    
+    ```plaintext
+    لا يوجد نتائج
+    (No results found)
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Verse Reference Formatting
+
+When a verse is inserted, it follows this format:
+
+```plaintext
+﴿بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ﴾ [1 1]
+```
+
+Breakdown:
+- `﴿` - Opening ornament
+- `بِسْمِ ٱللَّهِ...` - Full verse text with tashkeel
+- `﴾` - Closing ornament
+- `[1 1]` - Surah number and Ayah number
+
+<Note>
+  The verse text is inserted with full tashkeel (diacritical marks) even though the search uses text without tashkeel. This ensures beautiful, readable Quranic text in your final document.
+</Note>
+
+## Practical Examples
+
+### Example 1: Finding a Specific Verse
+
+To insert the first verse of Surah Al-Fatiha:
+
+1. Type `/`
+2. Type `بسم الله الرحمن الرحيم`
+3. Select the matching result
+4. Result: ﴿بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ﴾ [1 1]
+
+### Example 2: Searching by Partial Text
+
+You can search with just a few words:
+
+1. Type `/`
+2. Type `ولا تقربوا الزنا`
+3. Browse results containing this phrase
+4. Select the appropriate verse
+
+<Tip>
+  For better results, use distinctive phrases from the verse rather than common words like "الله" or "إن".
+</Tip>
+
+### Example 3: Multiple Verses
+
+To insert multiple verses in sequence:
+
+1. Insert the first verse using `/`
+2. Continue writing your commentary
+3. Type `/` again for the next verse
+4. Repeat as needed
+
+```plaintext
+Example output:
+
+Allah says: ﴿إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ﴾ [1 5]
+
+This verse teaches us to worship Allah alone and seek His help exclusively.
+
+And He continues: ﴿ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ﴾ [1 6]
+```
+
+## Tips for Efficient Verse Insertion
+
+### Search Strategy
+
+<AccordionGroup>
+  <Accordion title="Use Distinctive Phrases">
+    Search for unique phrases rather than common words. For example:
+    - Good: "إياك نعبد وإياك نستعين"
+    - Less effective: "الله"
+  </Accordion>
+  
+  <Accordion title="Don't Worry About Tashkeel">
+    Type without diacritical marks - the search handles this automatically.
+  </Accordion>
+  
+  <Accordion title="Use Fuzzy Matching">
+    The search is forgiving - you don't need exact spelling. Close matches will still appear.
+  </Accordion>
+  
+  <Accordion title="Check the Surah Number">
+    If you get multiple results, the surah and ayah numbers (shown in green) help you identify the correct verse.
+  </Accordion>
+</AccordionGroup>
+
+### Keyboard Navigation
+
+- **Up/Down arrows**: Navigate through search results
+- **Enter**: Insert the selected verse
+- **Escape**: Cancel the verse insertion
+- **Continue typing**: Refine your search
+
+### Font Size Consistency
+
+<Info>
+  The inserted verse automatically matches the font size of your current cursor position. Change the font size before typing `/` if you want verses in a different size.
+</Info>
+
+## Technical Details
+
+### Data Source
+
+Kamil loads Quran data from an external source configured in the environment:
+
+```typescript
+import.meta.env.VITE_DATA_URL
+```
+
+The data includes:
+- `surah`: Surah number
+- `aya`: Ayah number  
+- `textNoTashkeel`: Verse text without diacritics (for searching)
+- `textTashkeel`: Verse text with full tashkeel (for display)
+- `textMinTashkeel`: Verse with minimal tashkeel
+
+### Search Algorithm
+
+The autocomplete uses the `@nozbe/microfuzz` library for fuzzy searching:
+
+- Fast and efficient matching
+- Highlights matched portions
+- Results limited to top 10 matches
+- Searches against `textNoTashkeel` field
+
+### Color and Styling
+
+Inserted verses use:
+- **Color**: `#16a34a` (green-600)
+- **Font**: Inherits from editor (Amiri)
+- **Size**: Inherits from cursor position
+- **Spacing**: Automatic spaces before and after
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="No results appear">
+    - Check that you're typing in Arabic
+    - Try a different phrase from the verse
+    - Ensure the Quran data loaded successfully (check browser console)
+  </Accordion>
+  
+  <Accordion title="Wrong verse inserted">
+    - Check the surah and ayah numbers before selecting
+    - Use more specific search terms to narrow results
+  </Accordion>
+  
+  <Accordion title="Verse appears in wrong font size">
+    - The verse inherits the current font size
+    - Adjust font size before typing `/`
+    - Or select the verse after insertion and change its font size
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Format Your Text" icon="text" href="/usage/formatting">
+    Learn about text formatting options
+  </Card>
+  
+  <Card title="Export with Verses" icon="download" href="/usage/exporting">
+    Export your content with properly formatted verses
+  </Card>
+</CardGroup>

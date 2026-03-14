@@ -1,0 +1,258 @@
+---
+title: 'Architecture'
+description: 'Understanding the Kamil project architecture and technology stack'
+icon: 'building'
+---
+
+## Overview
+
+Kamil is a modern Islamic text editor built with React and PlateJS, designed specifically for Arabic writing with integrated Quran verse autocomplete functionality. The application uses a client-side architecture with IndexedDB for local data persistence.
+
+## Technology Stack
+
+<CardGroup cols={2}>
+  <Card title="Frontend Framework" icon="react">
+    - **React 19.1.0** - UI library
+    - **TypeScript 5.8.3** - Type safety
+    - **Vite 7.0.4** - Build tool and dev server
+  </Card>
+  
+  <Card title="Editor Engine" icon="pen">
+    - **PlateJS 49.x** - Rich text editor framework
+    - **Slate** - Low-level editor primitives
+    - Multiple PlateJS plugins for features
+  </Card>
+  
+  <Card title="UI & Styling" icon="palette">
+    - **Tailwind CSS 4.x** - Utility-first CSS
+    - **Radix UI** - Accessible components
+    - **shadcn/ui** - Component library
+    - **Framer Motion** - Animations
+  </Card>
+  
+  <Card title="Data & State" icon="database">
+    - **Dexie 4.0.11** - IndexedDB wrapper
+    - **Zustand 5.0.6** - State management
+    - **dexie-react-hooks** - React integration
+  </Card>
+</CardGroup>
+
+## Project Structure
+
+```bash
+src/
+├── components/          # React components
+│   ├── editor/         # Editor-specific components
+│   │   ├── plugins/    # PlateJS plugin configurations
+│   │   ├── EditorLayout.tsx
+│   │   ├── EditorContent.tsx
+│   │   └── EditorToolbar.tsx
+│   ├── ui/             # Reusable UI components (shadcn)
+│   ├── app-sidebar.tsx # Application sidebar
+│   ├── SaveStatus.tsx  # Auto-save indicator
+│   └── PageActions.tsx # Page management actions
+├── lib/                # Utility libraries
+│   ├── db.ts          # Dexie database setup
+│   └── utils/         # Helper functions
+│       ├── export.ts  # Export functionality
+│       └── debounce.ts
+├── hooks/             # Custom React hooks
+│   └── use-pages.ts   # Dexie live query hook
+├── layout/            # Layout components
+│   └── Sidebar.tsx    # Main layout with sidebar
+├── pages/             # Route pages
+│   └── Home.tsx       # Home page
+├── constants/         # App constants
+│   └── editor.ts      # Editor plugin configuration
+├── types/             # TypeScript type definitions
+├── main.tsx           # Application entry point
+└── App.tsx            # Root component
+```
+
+## Application Architecture
+
+### Entry Point
+
+The application bootstraps through `main.tsx`, which sets up the router:
+
+```typescript title="src/main.tsx"
+import { createRoot } from "react-dom/client";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import SideBar from "./layout/Sidebar.tsx";
+import { Home } from "./pages/Home";
+
+const router = createBrowserRouter([
+  { path: "/", element: <Home /> },
+  { path: "/pages/:id", element: <SideBar /> },
+]);
+
+createRoot(document.getElementById("root")!).render(
+  <RouterProvider router={router} />
+);
+```
+
+### Routing
+
+<Note>
+Kamil uses **react-router-dom v7.8.0** for client-side routing.
+</Note>
+
+Two main routes:
+- `/` - Home page
+- `/pages/:id` - Editor page for specific document
+
+### Data Flow
+
+```mermaid
+graph TD
+    A[User Action] --> B[React Component]
+    B --> C[Dexie Database]
+    C --> D[IndexedDB]
+    D --> E[useLiveQuery Hook]
+    E --> B
+    B --> F[PlateJS Editor]
+    F --> G[Auto-save Debounce]
+    G --> C
+```
+
+1. **User Input** → PlateJS editor captures changes
+2. **Debounced Save** → Changes are debounced (750ms) before saving
+3. **Dexie Operations** → Database operations update IndexedDB
+4. **Live Queries** → `useLiveQuery` automatically re-renders components
+5. **State Updates** → UI reflects changes in real-time
+
+## State Management
+
+### Local Component State
+Most state is managed locally using React hooks:
+- `useState` for local UI state
+- `useEffect` for side effects
+- Custom hooks like `usePages()` for database queries
+
+### Database State with Dexie
+
+Dexie's `useLiveQuery` provides reactive database queries:
+
+```typescript title="src/hooks/use-pages.ts"
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/lib/db";
+
+export const usePages = () => useLiveQuery(() => db.pages.toArray());
+```
+
+### Zustand (Available but minimal usage)
+
+Zustand 5.0.6 is installed for global state management if needed:
+
+```typescript
+import { create } from 'zustand';
+
+// Example store (not in current codebase)
+const useStore = create((set) => ({
+  // state and actions
+}));
+```
+
+## Build Process
+
+### Vite Configuration
+
+Kamil uses Vite 7.0.4 for blazing-fast development and optimized production builds.
+
+```typescript title="vite.config.ts" {5,22-23}
+import path from "path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: "autoUpdate",
+      // PWA configuration...
+    }),
+  ],
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+    },
+  },
+});
+```
+
+### Key Build Features
+
+<Accordion title="Progressive Web App (PWA)">
+  Kamil is configured as a PWA with offline support:
+  - Service worker for caching
+  - 8MB maximum cache size
+  - Manifest for installability
+  - Arabic branding (كمل)
+</Accordion>
+
+<Accordion title="Path Aliases">
+  Uses `@/` as alias for `./src/` directory for cleaner imports:
+  ```typescript
+  import { db } from "@/lib/db";
+  import { Button } from "@/components/ui/button";
+  ```
+</Accordion>
+
+<Accordion title="Optimized Dependencies">
+  Vite optimizes dependencies for faster development and smaller bundles.
+</Accordion>
+
+## Development Server
+
+```bash
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
+
+# Preview production build
+npm run preview
+```
+
+## Key Architectural Decisions
+
+<CardGroup cols={2}>
+  <Card title="Client-Side First" icon="browser">
+    All data stored locally in IndexedDB - no server required
+  </Card>
+  
+  <Card title="Real-Time Reactivity" icon="bolt">
+    Dexie live queries automatically update UI when data changes
+  </Card>
+  
+  <Card title="Debounced Auto-Save" icon="floppy-disk">
+    750ms debounce prevents excessive database writes
+  </Card>
+  
+  <Card title="Plugin Architecture" icon="puzzle-piece">
+    PlateJS plugins make editor features modular and extensible
+  </Card>
+</CardGroup>
+
+## Performance Considerations
+
+- **Code Splitting**: React Router enables route-based code splitting
+- **Lazy Loading**: Components can be lazy-loaded with `React.lazy()`
+- **Debouncing**: Auto-save is debounced to reduce database operations
+- **IndexedDB**: Fast local database for instant page loads
+- **Vite HMR**: Hot Module Replacement for instant feedback during development
+
+## Arabic Language Support
+
+- **RTL Support**: Full right-to-left text direction
+- **Amiri Font**: `@fontsource/amiri` for beautiful Arabic typography
+- **Direction Attributes**: Proper `dir="rtl"` and `textAlign: "right"` settings
+- **Arabic UI**: All interface text in Arabic
+
+<Note>
+The editor is specifically optimized for Arabic text with proper font rendering and RTL support at every level.
+</Note>

@@ -1,0 +1,428 @@
+---
+title: "Formatting Text"
+description: "Comprehensive guide to all text formatting options in Kamil"
+icon: "text"
+---
+
+## Overview
+
+Kamil offers a rich set of formatting options powered by PlateJS, allowing you to create beautifully structured documents. You can format text using either the toolbar buttons or convenient keyboard shortcuts.
+
+## Text Formatting
+
+### Basic Text Marks
+
+Apply these common formatting styles to make text stand out:
+
+<AccordionGroup>
+  <Accordion title="Bold">
+    Make text bold to emphasize important points.
+    
+    - **Toolbar**: Click the **B** button
+    - **Shortcut**: `Cmd+B` (Mac) or `Ctrl+B` (Windows/Linux)
+    - **File**: `EditorToolbar.tsx:18-23`
+    
+    Example: **This text is bold**
+  </Accordion>
+  
+  <Accordion title="Italic">
+    Italicize text for subtle emphasis or foreign words.
+    
+    - **Toolbar**: Click the *I* button
+    - **Shortcut**: `Cmd+I` (Mac) or `Ctrl+I` (Windows/Linux)
+    - **File**: `EditorToolbar.tsx:24-30`
+    
+    Example: *This text is italic*
+  </Accordion>
+  
+  <Accordion title="Underline">
+    Underline text for emphasis or to highlight key terms.
+    
+    - **Toolbar**: Click the U button
+    - **Shortcut**: `Cmd+U` (Mac) or `Ctrl+U` (Windows/Linux)
+    - **File**: `EditorToolbar.tsx:31-37`
+    
+    Example: <u>This text is underlined</u>
+  </Accordion>
+</AccordionGroup>
+
+### Additional Text Marks
+
+Kamil supports several advanced text formatting options:
+
+| Format | Shortcut | Description |
+|--------|----------|-------------|
+| **Code** | `Cmd+E` | Inline code formatting with background |
+| **Strikethrough** | `Cmd+Shift+X` | Strike through text |
+| **Subscript** | `Cmd+,` | Lower subscript text |
+| **Superscript** | `Cmd+.` | Raised superscript text |
+| **Highlight** | `Cmd+Shift+H` | Highlight text with background color |
+
+<Info>
+  These shortcuts use `Cmd` on Mac and `Ctrl` on Windows/Linux. The editor automatically detects your operating system.
+</Info>
+
+## Headings
+
+Structure your content with six levels of headings:
+
+### Heading Levels
+
+<Steps>
+  <Step title="H1 - Main Title">
+    The largest heading, typically used once per page for the main title.
+    
+    - **Shortcut**: `Cmd+Alt+1`
+    - **Font size**: 36px (default)
+    - **Break behavior**: Press Enter on empty heading to reset to paragraph
+  </Step>
+  
+  <Step title="H2 - Major Sections">
+    Use for main sections of your document.
+    
+    - **Shortcut**: `Cmd+Alt+2`
+    - **Font size**: 24px (default)
+  </Step>
+  
+  <Step title="H3 - Subsections">
+    For subsections under H2 headings.
+    
+    - **Shortcut**: `Cmd+Alt+3`
+    - **Font size**: 20px (default)
+  </Step>
+  
+  <Step title="H4-H6 - Minor Headings">
+    Additional heading levels for deeply nested content.
+    
+    - **H4**: `Cmd+Alt+4`
+    - **H5**: `Cmd+Alt+5`
+    - **H6**: `Cmd+Alt+6`
+  </Step>
+</Steps>
+
+<Tip>
+  When you press Enter on an empty heading, it automatically converts back to a normal paragraph. This makes it easy to exit heading mode.
+</Tip>
+
+### Heading Best Practices
+
+```markdown
+# Main Document Title (H1)
+
+## Introduction (H2)
+
+Your introductory text here.
+
+## Main Content (H2)
+
+### Subsection One (H3)
+
+Content for this subsection.
+
+### Subsection Two (H3)
+
+More content.
+
+## Conclusion (H2)
+```
+
+## Lists
+
+Organize information with various list types:
+
+### Unordered Lists
+
+Create bullet-point lists for unordered items:
+
+- First item
+- Second item
+- Third item
+  - Nested item (use Tab to indent)
+  - Another nested item
+
+### Ordered Lists
+
+Create numbered lists for sequential items:
+
+1. First step
+2. Second step
+3. Third step
+   1. Nested step (use Tab to indent)
+   2. Another nested step
+
+### Todo Lists
+
+Track tasks with checkable todo items:
+
+- [ ] Task to complete
+- [x] Completed task
+- [ ] Another pending task
+
+<Note>
+  List functionality is provided by the `BaseListPlugin` with indent support. Use Tab and Shift+Tab to adjust nesting levels.
+</Note>
+
+## Code Blocks
+
+Insert code blocks for programming examples or technical content:
+
+### Features
+
+- **Syntax highlighting**: Powered by Lowlight with support for all major languages
+- **Line-based structure**: Each line is a separate element for better editing
+- **Monospace font**: Proper code rendering
+
+### Using Code Blocks
+
+```javascript
+function greet(name) {
+  console.log(`Hello, ${name}!`);
+}
+
+greet('World');
+```
+
+```python
+def calculate_sum(a, b):
+    return a + b
+
+result = calculate_sum(5, 3)
+print(result)
+```
+
+<Info>
+  Code blocks use the `BaseCodeBlockPlugin` with automatic syntax detection and highlighting.
+</Info>
+
+## Blockquotes
+
+Highlight quotes or important passages:
+
+> This is a blockquote. Use it for quotations, important notes, or to set text apart from the main content.
+> 
+> Blockquotes can span multiple paragraphs.
+
+- **Shortcut**: `Cmd+Shift+.` (period)
+- **Styling**: Right border (for RTL) and gray text
+- **Use cases**: Quotes, hadith, important notices
+
+### Example Use
+
+```plaintext
+The Prophet (peace be upon him) said:
+
+> "The best of you are those who learn the Quran and teach it."
+> — Sahih Bukhari
+```
+
+## Links
+
+Add hyperlinks to external resources or internal references:
+
+<AccordionGroup>
+  <Accordion title="Creating Links">
+    The link functionality is available through the `BaseLinkPlugin`.
+    
+    Links can be:
+    - External URLs
+    - Internal page references  
+    - Email addresses
+    - Any valid URI
+  </Accordion>
+  
+  <Accordion title="Link Formatting">
+    Links in Kamil:
+    - Display as underlined text
+    - Show hover effects
+    - Preserve the surrounding text formatting
+  </Accordion>
+</AccordionGroup>
+
+## Font Size Controls
+
+Adjust text size for emphasis or hierarchy:
+
+### Using Font Size Controls
+
+<Steps>
+  <Step title="Via Toolbar Buttons">
+    Use the +/- buttons in the toolbar:
+    
+    - **Minus button**: Decrease font size by 1px
+    - **Plus button**: Increase font size by 1px
+    - **Range**: 8px to 100px
+  </Step>
+  
+  <Step title="Via Direct Input">
+    Click the font size number in the toolbar:
+    
+    1. Click to focus the input
+    2. Type desired size (8-100)
+    3. Press Enter to apply
+    
+    <Tip>
+      Use arrow keys (↑↓) while the input is focused to increment/decrement by 1.
+    </Tip>
+  </Step>
+  
+  <Step title="Keyboard Shortcuts">
+    While the font size input is focused:
+    
+    - **↑ Arrow**: Increase by 1px
+    - **↓ Arrow**: Decrease by 1px
+    - **Enter**: Apply and close
+    - **Escape**: Cancel and close
+  </Step>
+</Steps>
+
+### Default Font Sizes
+
+| Element | Default Size |
+|---------|-------------|
+| Paragraph | 21px |
+| H1 | 36px |
+| H2 | 24px |
+| H3 | 20px |
+
+<Note>
+  Font size is a mark-level format, meaning you can apply different sizes to different portions of text within the same paragraph.
+</Note>
+
+## Alignment Options
+
+Control how text aligns within the editor:
+
+### Available Alignments
+
+<AccordionGroup>
+  <Accordion title="Right Align (Default)">
+    Default alignment for Arabic text, following RTL conventions.
+    
+    - Icon: AlignRightIcon
+    - Best for: Arabic content, RTL text
+  </Accordion>
+  
+  <Accordion title="Left Align">
+    Align text to the left edge.
+    
+    - Icon: AlignLeftIcon
+    - Best for: English content, LTR text
+  </Accordion>
+  
+  <Accordion title="Center Align">
+    Center text within the editor.
+    
+    - Icon: AlignCenterIcon  
+    - Best for: Titles, headings, poetry
+  </Accordion>
+  
+  <Accordion title="Justify">
+    Stretch text to fill the width evenly.
+    
+    - Icon: AlignJustifyIcon
+    - Best for: Formal documents, publications
+  </Accordion>
+</AccordionGroup>
+
+### Using Alignment
+
+1. Click the alignment button in the toolbar (shows current alignment icon)
+2. Select your desired alignment from the dropdown
+3. The selected block(s) will update immediately
+
+<Info>
+  Alignment is a block-level format, applying to entire paragraphs or headings rather than individual words.
+</Info>
+
+## Combining Formats
+
+You can combine multiple formats for rich text styling:
+
+### Examples
+
+- **_Bold and italic together_**
+- **<u>Bold and underlined</u>**
+- *Italic with `inline code`*
+- ***All three: bold, italic, and underline***
+
+### Format Stacking
+
+```plaintext
+Text can have:
+✓ Multiple marks (bold + italic + underline)
+✓ Mark + font size
+✓ Mark + color (for Quran verses)
+✓ All of the above combined
+```
+
+## Using Toolbar vs Keyboard Shortcuts
+
+### When to Use the Toolbar
+
+- Learning the available formats
+- Occasional formatting tasks
+- When you need visual confirmation
+- Working with alignment and font size
+
+### When to Use Shortcuts
+
+- Frequent formatting while writing
+- Maintaining typing flow
+- Speed and efficiency
+- When you know exactly what you want
+
+<Tip>
+  Master keyboard shortcuts for the formats you use most often. This dramatically speeds up your writing workflow and keeps your hands on the keyboard.
+</Tip>
+
+## Advanced Formatting Features
+
+### Horizontal Rules
+
+Insert visual separators between sections using the `HorizontalRulePlugin`.
+
+---
+
+Use horizontal rules to:
+- Separate major sections
+- Create visual breaks
+- Divide different topics
+
+### Indentation
+
+The `BaseIndentKit` provides:
+- Tab to indent
+- Shift+Tab to outdent
+- Works with lists and regular paragraphs
+- Maintains consistent spacing
+
+## Quick Reference
+
+### Most Common Shortcuts
+
+| Action | Mac | Windows/Linux |
+|--------|-----|---------------|
+| Bold | `Cmd+B` | `Ctrl+B` |
+| Italic | `Cmd+I` | `Ctrl+I` |
+| Underline | `Cmd+U` | `Ctrl+U` |
+| Code | `Cmd+E` | `Ctrl+E` |
+| Heading 1 | `Cmd+Alt+1` | `Ctrl+Alt+1` |
+| Heading 2 | `Cmd+Alt+2` | `Ctrl+Alt+2` |
+| Heading 3 | `Cmd+Alt+3` | `Ctrl+Alt+3` |
+| Blockquote | `Cmd+Shift+.` | `Ctrl+Shift+.` |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Insert Quran Verses" icon="book-quran" href="/usage/inserting-quran">
+    Add formatted Quranic verses to your content
+  </Card>
+  
+  <Card title="Keyboard Shortcuts" icon="keyboard" href="/usage/keyboard-shortcuts">
+    Complete list of all available shortcuts
+  </Card>
+  
+  <Card title="Export Your Work" icon="download" href="/usage/exporting">
+    Save formatted content in multiple formats
+  </Card>
+</CardGroup>

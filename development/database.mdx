@@ -1,0 +1,447 @@
+---
+title: 'Database'
+description: 'IndexedDB implementation with Dexie for local data persistence'
+icon: 'database'
+---
+
+## Overview
+
+Kamil uses **Dexie.js** (v4.0.11) as a wrapper around IndexedDB for efficient client-side data storage. All documents are stored locally in the browser, enabling offline-first functionality.
+
+<Note>
+**No Backend Required** - All data is stored locally in IndexedDB, making Kamil a fully client-side application.
+</Note>
+
+## Database Setup
+
+### Database Configuration
+
+```typescript title="src/lib/db.ts"
+import Dexie, { type EntityTable } from 'dexie';
+
+interface Page {
+  id: number;
+  name: string;
+  description: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+  isPinned?: boolean;
+}
+
+const db = new Dexie('PagesDatabase') as Dexie & {
+  pages: EntityTable<Page, 'id'>;
+};
+
+// Schema declaration:
+db.version(1).stores({
+  pages: '++id, name, description, content, createdAt, updatedAt'
+});
+
+db.version(2).stores({
+  pages: '++id, name, description, content, createdAt, updatedAt, isPinned'
+});
+
+export type { Page };
+export { db };
+```
+
+### Key Features
+
+<CardGroup cols={2}>
+  <Card title="Auto-Incrementing ID" icon="arrow-up-1-9">
+    `++id` creates an auto-incrementing primary key
+  </Card>
+  
+  <Card title="Indexed Fields" icon="magnifying-glass">
+    All listed fields are indexed for fast queries
+  </Card>
+  
+  <Card title="Version Migration" icon="code-branch">
+    Version 2 adds `isPinned` field for page pinning
+  </Card>
+  
+  <Card title="TypeScript Safety" icon="shield">
+    Full type safety with EntityTable generic
+  </Card>
+</CardGroup>
+
+## Database Schema
+
+### Page Interface
+
+```typescript
+interface Page {
+  id: number;              // Auto-incrementing primary key
+  name: string;            // Page title
+  description: string;     // Page description (not currently used)
+  content: string;         // JSON stringified PlateJS editor content
+  createdAt: string;       // ISO 8601 timestamp
+  updatedAt: string;       // ISO 8601 timestamp
+  isPinned?: boolean;      // Whether page is pinned to top (v2)
+}
+```
+
+<Accordion title="Content Field Format">
+The `content` field stores the editor state as stringified JSON:
+
+```json
+[
+  {
+    "type": "p",
+    "children": [
+      {
+        "text": "This is a paragraph"
+      }
+    ]
+  },
+  {
+    "type": "p",
+    "children": [
+      {
+        "text": "Another paragraph with "
+      },
+      {
+        "text": "bold text",
+        "bold": true
+      }
+    ]
+  }
+]
+```
+</Accordion>
+
+## Database Versioning
+
+### Version 1 (Initial Schema)
+
+```typescript
+db.version(1).stores({
+  pages: '++id, name, description, content, createdAt, updatedAt'
+});
+```
+
+Original schema with basic page fields.
+
+### Version 2 (Added Pin Feature)
+
+```typescript
+db.version(2).stores({
+  pages: '++id, name, description, content, createdAt, updatedAt, isPinned'
+});
+```
+
+Added `isPinned` field to support pinning important pages to the top of the sidebar.
+
+<Note>
+Dexie automatically handles schema migrations when the version number is incremented. Existing data is preserved.
+</Note>
+
+## CRUD Operations
+
+### Create (Add New Page)
+
+```typescript
+import { db } from "@/lib/db";
+
+const createPage = async (name: string) => {
+  const newPage = {
+    name,
+    description: "",
+    content: JSON.stringify([]),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    isPinned: false,
+  };
+  
+  const id = await db.pages.add(newPage);
+  return id;
+};
+```
+
+### Read (Get Single Page)
+
+```typescript
+const getPage = async (id: number) => {
+  const page = await db.pages.get(id);
+  return page;
+};
+```
+
+### Read (Get All Pages)
+
+```typescript
+const getAllPages = async () => {
+  const pages = await db.pages.toArray();
+  return pages;
+};
+```
+
+### Update (Modify Page)
+
+```typescript
+const updatePage = async (id: number, changes: Partial<Page>) => {
+  await db.pages.update(id, {
+    ...changes,
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+// Example: Update page content
+await updatePage(1, {
+  content: JSON.stringify(editorContent),
+});
+
+// Example: Toggle pin status
+await db.pages.update(pageId, {
+  isPinned: !page.isPinned,
+});
+```
+
+### Delete (Remove Page)
+
+```typescript
+const deletePage = async (id: number) => {
+  // Prevent deleting the home page (ID 1)
+  if (id === 1) {
+    throw new Error("Cannot delete home page");
+  }
+  
+  await db.pages.delete(id);
+};
+```
+
+<Warning>
+The application prevents deletion of the page with ID 1 (home page) to ensure there's always at least one page available.
+</Warning>
+
+## React Integration with dexie-react-hooks
+
+### useLiveQuery Hook
+
+Dexie's `useLiveQuery` provides real-time reactive queries:
+
+```typescript title="src/hooks/use-pages.ts"
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/lib/db";
+
+export const usePages = () => useLiveQuery(() => db.pages.toArray());
+```
+
+**Benefits:**
+- Automatically re-runs query when data changes
+- Component re-renders when database updates
+- No manual subscription management
+- Works across tabs/windows
+
+### Usage in Components
+
+```typescript title="src/components/app-sidebar.tsx"
+import { usePages } from "@/hooks/use-pages";
+
+export function AppSidebar() {
+  const pages = usePages();
+  
+  // Sort pages: pinned first
+  const sortedPages = pages?.sort((a, b) => {
+    if (a.isPinned === b.isPinned) return 0;
+    return a.isPinned ? -1 : 1;
+  });
+  
+  return (
+    <nav>
+      {sortedPages?.map((page) => (
+        <PageItem key={page.id} page={page} />
+      ))}
+    </nav>
+  );
+}
+```
+
+<Note>
+`pages` will be `undefined` during initial load, then populate with data. The optional chaining operator `?.` handles this gracefully.
+</Note>
+
+## Advanced Queries
+
+### Query with Filtering
+
+```typescript
+// Get only pinned pages
+const pinnedPages = await db.pages
+  .where('isPinned')
+  .equals(1)
+  .toArray();
+
+// Get pages created after a specific date
+const recentPages = await db.pages
+  .where('createdAt')
+  .above('2024-01-01')
+  .toArray();
+```
+
+### Query with Sorting
+
+```typescript
+// Get all pages sorted by updatedAt (descending)
+const pagesByDate = await db.pages
+  .orderBy('updatedAt')
+  .reverse()
+  .toArray();
+```
+
+### Full-Text Search (Limited)
+
+```typescript
+// Search pages by name (case-insensitive)
+const searchPages = async (query: string) => {
+  const allPages = await db.pages.toArray();
+  return allPages.filter(page => 
+    page.name.toLowerCase().includes(query.toLowerCase())
+  );
+};
+```
+
+<Warning>
+IndexedDB doesn't support full-text search natively. For advanced search, filter results in JavaScript or use a dedicated search library.
+</Warning>
+
+## Data Persistence
+
+### Storage Location
+
+Data is stored in the browser's IndexedDB at:
+- **Database Name**: `PagesDatabase`
+- **Table Name**: `pages`
+- **Browser Storage**: Per-origin storage (isolated by domain)
+
+### Storage Limits
+
+<CardGroup cols={2}>
+  <Card title="Chrome/Edge" icon="chrome">
+    Up to 60% of available disk space
+  </Card>
+  
+  <Card title="Firefox" icon="firefox">
+    Up to 50% of available disk space (max 2GB by default)
+  </Card>
+  
+  <Card title="Safari" icon="safari">
+    Up to 1GB per origin
+  </Card>
+  
+  <Card title="Mobile Browsers" icon="mobile">
+    Varies by device (typically 50MB-500MB)
+  </Card>
+</CardGroup>
+
+### Data Persistence Guarantees
+
+```typescript
+// Request persistent storage (optional)
+if (navigator.storage && navigator.storage.persist) {
+  const isPersisted = await navigator.storage.persist();
+  console.log(`Persisted storage granted: ${isPersisted}`);
+}
+```
+
+<Note>
+Browsers may evict data when storage is full. Request persistent storage for critical applications.
+</Note>
+
+## Auto-Save Implementation
+
+### Debounced Auto-Save
+
+```typescript title="src/layout/Sidebar.tsx"
+import { debounce } from "@/lib/utils/debounce";
+
+const savePage = useCallback(async () => {
+  try {
+    setSaveState("saving");
+    const content = JSON.stringify(editor.children);
+    
+    await db.pages.update(Number(id), {
+      content,
+      updatedAt: new Date().toISOString(),
+    });
+    
+    setSaveState("saved");
+    setTimeout(() => setSaveState("idle"), 1500);
+  } catch (error) {
+    setSaveState("error");
+  }
+}, [id, editor.children]);
+
+const debouncedSave = useRef(
+  debounce((save: () => void) => save(), 750)
+).current;
+
+// In editor onChange
+<EditorLayout
+  editor={editor}
+  onChange={() => {
+    if (editor.children.length > 0) {
+      debouncedSave(savePage);
+    }
+  }}
+/>
+```
+
+**Flow:**
+1. User types in editor
+2. `onChange` event fires
+3. Debounce delays save for 750ms
+4. If no new changes, save executes
+5. Database updates
+6. UI shows save status
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Use Transactions" icon="lock">
+    Wrap multiple operations in transactions for atomicity
+  </Card>
+  
+  <Card title="Index Wisely" icon="database">
+    Only index fields you query frequently
+  </Card>
+  
+  <Card title="Handle Errors" icon="triangle-exclamation">
+    Always use try/catch for database operations
+  </Card>
+  
+  <Card title="Debounce Writes" icon="clock">
+    Prevent excessive writes with debouncing
+  </Card>
+</CardGroup>
+
+## Debugging
+
+### Browser DevTools
+
+**Chrome DevTools:**
+1. Open DevTools (F12)
+2. Go to **Application** tab
+3. Expand **Storage** → **IndexedDB**
+4. Click **PagesDatabase** → **pages**
+
+**Firefox DevTools:**
+1. Open DevTools (F12)
+2. Go to **Storage** tab
+3. Expand **Indexed DB**
+4. Click **PagesDatabase** → **pages**
+
+### Clear Database
+
+```typescript
+// Clear all pages (use with caution!)
+await db.pages.clear();
+
+// Delete entire database
+await db.delete();
+```
+
+<Warning>
+Clearing the database is irreversible. Always implement export/backup functionality before providing clear options to users.
+</Warning>

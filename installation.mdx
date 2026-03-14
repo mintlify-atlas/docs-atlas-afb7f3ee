@@ -1,0 +1,235 @@
+---
+title: Installation
+description: Get Kamil up and running on your local machine
+---
+
+# Installation
+
+This guide will walk you through installing and setting up Kamil on your local machine.
+
+## System Requirements
+
+Before installing Kamil, ensure your system meets these requirements:
+
+- **Node.js**: Version 18.0 or higher
+- **Package Manager**: npm, yarn, or pnpm
+- **Browser**: Modern browser (Chrome, Firefox, Safari, Edge)
+- **Disk Space**: Approximately 500MB for dependencies
+- **RAM**: At least 2GB available
+
+<Note>
+  Kamil is a web application that runs locally. The Quran database (approximately 5MB) is stored in your browser's IndexedDB.
+</Note>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Clone the Repository">
+    First, clone the Kamil repository from GitHub:
+    
+    ```bash
+    git clone https://github.com/benotsman-youssuf/kamil.git
+    cd kamil
+    ```
+  </Step>
+  
+  <Step title="Install Dependencies">
+    Install all required packages using your preferred package manager:
+    
+    <CodeGroup>
+      ```bash npm
+      npm install
+      ```
+      
+      ```bash yarn
+      yarn install
+      ```
+      
+      ```bash pnpm
+      pnpm install
+      ```
+    </CodeGroup>
+    
+    <Note>
+      The installation includes PlateJS, React 19, and all necessary dependencies. This may take 2-3 minutes depending on your internet connection.
+    </Note>
+  </Step>
+  
+  <Step title="Configure Environment">
+    The project requires a Quran data source. By default, it uses a CDN endpoint configured in the environment.
+    
+    If you need to customize the data source, create a `.env` file in the root directory:
+    
+    ```bash
+    VITE_DATA_URL=https://your-quran-data-url.json
+    ```
+    
+    <Warning>
+      The Quran JSON file must contain an array of objects with the following structure:
+      ```json
+      [
+        {
+          "id": 1,
+          "surah": "الفاتحة",
+          "aya": 1,
+          "textNoTashkeel": "بسم الله الرحمن الرحيم",
+          "textMinTashkeel": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+          "textTashkeel": "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
+        }
+      ]
+      ```
+    </Warning>
+  </Step>
+  
+  <Step title="Verify Installation">
+    Start the development server to verify everything is working:
+    
+    <CodeGroup>
+      ```bash npm
+      npm run dev
+      ```
+      
+      ```bash yarn
+      yarn dev
+      ```
+      
+      ```bash pnpm
+      pnpm dev
+      ```
+    </CodeGroup>
+    
+    You should see output similar to:
+    
+    ```bash
+    VITE v7.0.4  ready in 823 ms
+    
+    ➜  Local:   http://localhost:5173/
+    ➜  Network: use --host to expose
+    ```
+    
+    Open your browser and navigate to `http://localhost:5173`. You should see the Kamil landing page.
+  </Step>
+</Steps>
+
+## Chrome Extension Installation
+
+Kamil also offers a Chrome extension for enhanced functionality:
+
+<Steps>
+  <Step title="Download Extension">
+    Download the extension file from:
+    
+    ```
+    https://cdn.jsdelivr.net/gh/benotsman-youssuf/quranJson@main/extention.crx
+    ```
+    
+    Or click the "إضافة المتصفح" (Browser Extension) badge on the Kamil home page.
+  </Step>
+  
+  <Step title="Install in Chrome">
+    1. Open Chrome and navigate to `chrome://extensions/`
+    2. Enable "Developer mode" in the top right
+    3. Drag and drop the `.crx` file into the extensions page
+    4. Click "Add extension" when prompted
+  </Step>
+</Steps>
+
+<Note>
+  The Chrome extension provides additional features like context menu integration and enhanced clipboard support.
+</Note>
+
+## Building for Production
+
+To create a production build:
+
+<CodeGroup>
+  ```bash npm
+  npm run build
+  ```
+  
+  ```bash yarn
+  yarn build
+  ```
+  
+  ```bash pnpm
+  pnpm build
+  ```
+</CodeGroup>
+
+The build output will be in the `dist/` directory. You can serve it using:
+
+<CodeGroup>
+  ```bash npm
+  npm run start
+  ```
+  
+  ```bash yarn
+  yarn start
+  ```
+  
+  ```bash pnpm
+  pnpm start
+  ```
+</CodeGroup>
+
+This uses `serve` to host the static files on `http://localhost:3000`.
+
+## Troubleshooting
+
+### Port Already in Use
+
+If port 5173 is already in use, Vite will automatically try the next available port. You can also specify a custom port:
+
+```bash
+npm run dev -- --port 3000
+```
+
+### Dependencies Installation Fails
+
+If you encounter issues during installation:
+
+1. Clear your package manager cache:
+   ```bash
+   npm cache clean --force
+   # or
+   yarn cache clean
+   ```
+
+2. Delete `node_modules` and lock files:
+   ```bash
+   rm -rf node_modules package-lock.json
+   npm install
+   ```
+
+3. Ensure you're using Node.js 18 or higher:
+   ```bash
+   node --version
+   ```
+
+### Quran Data Not Loading
+
+If the Quran autocomplete isn't working:
+
+1. Check your browser console for errors
+2. Verify the `VITE_DATA_URL` environment variable is correct
+3. Ensure you have an internet connection on first load (data is cached afterward)
+4. Clear your browser's IndexedDB:
+   - Open DevTools → Application → IndexedDB → Delete `PagesDatabase`
+
+### Build Errors
+
+If TypeScript compilation fails:
+
+```bash
+npm run lint
+```
+
+This will show all linting and type errors that need to be fixed.
+
+## Next Steps
+
+Now that Kamil is installed, learn how to use it:
+
+<Card title="Quick Start Guide" icon="rocket" href="/quickstart">
+  Follow our step-by-step guide to create your first document with Quran autocomplete
+</Card>

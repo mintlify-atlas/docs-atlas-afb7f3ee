@@ -1,0 +1,276 @@
+---
+title: 'Quran Autocomplete'
+description: 'Fast fuzzy search for Quran verses with beautiful formatting'
+icon: 'book-quran'
+---
+
+## Overview
+
+Kamil's Quran autocomplete feature allows you to quickly search and insert Quranic verses into your documents. Simply type `/` followed by any part of a verse, and the editor will show matching results using intelligent fuzzy search.
+
+## How It Works
+
+<Steps>
+  <Step title="Type the trigger">
+    Press `/` anywhere in the editor to activate autocomplete
+  </Step>
+  <Step title="Start typing">
+    Type any Arabic text from the verse you're looking for
+  </Step>
+  <Step title="Browse results">
+    See up to 10 matching verses with highlighting
+  </Step>
+  <Step title="Select a verse">
+    Click or press Enter to insert the verse into your document
+  </Step>
+</Steps>
+
+## Triggering Autocomplete
+
+The autocomplete is triggered by typing `/` in the editor:
+
+```tsx
+// From slash-node.tsx
+<InlineCombobox
+  element={element}
+  trigger="/"              // Forward slash triggers autocomplete
+  setValue={setValue}
+  value={value}
+>
+  <span>
+    ﴿<InlineComboboxInput className="bg-green-50" />﴾
+  </span>
+  {/* ... dropdown content ... */}
+</InlineCombobox>
+```
+
+<Info>
+  The input is displayed between decorative Quran brackets `﴿` and `﴾` with a subtle green background to indicate you're searching for Quranic content.
+</Info>
+
+## Fuzzy Search Implementation
+
+Kamil uses **@nozbe/microfuzz** for lightning-fast fuzzy searching:
+
+```tsx
+// Fuzzy search configuration from slash-node.tsx
+const filteredResults = useFuzzySearchList({
+  list: groups,                              // All Quran verses
+  queryText: value,                          // User's search query
+  getText: (item: Group) => [item.textNoTashkeel],  // Search in text without tashkeel
+  mapResultItem: ({ item, matches: [highlightRanges] }) => ({
+    item,
+    highlightRanges,                         // Highlight matching parts
+  }),
+}).slice(0, 10);                            // Limit to 10 results
+```
+
+### Why No Tashkeel?
+
+The search uses `textNoTashkeel` (text without diacritical marks) to make searching easier. Users don't need to type exact tashkeel marks - just the base Arabic letters.
+
+<Tabs>
+  <Tab title="With Tashkeel">
+    ```
+    بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+    ```
+  </Tab>
+  <Tab title="Without Tashkeel">
+    ```
+    بسم الله الرحمن الرحيم
+    ```
+  </Tab>
+  <Tab title="Search Query">
+    ```
+    Users can type: بسم الله
+    ```
+  </Tab>
+</Tabs>
+
+## Data Source
+
+Quran verses are loaded from a remote JSON file:
+
+```tsx
+// Loading Quran data from slash-node.tsx
+const loadQuran = async () => {
+  try {
+    const response = await fetch(import.meta.env.VITE_DATA_URL);
+    if (!response.ok) {
+      console.error("Failed to load quran data");
+      return [];
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Failed to load quran data", error);
+    return [];
+  }
+};
+
+const quran = await loadQuran();
+```
+
+### Verse Data Structure
+
+```typescript
+interface Aya {
+  surah: string;           // Surah name (e.g., "الفاتحة")
+  aya: number;             // Verse number
+  textNoTashkeel: string;  // Text without tashkeel (for searching)
+  textMinTashkeel: string; // Text with minimal tashkeel
+  textTashkeel: string;    // Full text with complete tashkeel
+}
+```
+
+## Verse Formatting
+
+When a verse is selected, it's inserted with beautiful formatting:
+
+```tsx
+// Verse insertion from slash-node.tsx
+const groups: Group[] = quran.map((item: Aya) => ({
+  ...item,
+  onSelect: (editor: PlateEditor, value: string, color = "#16a34a") => {
+    const fontSize = editor.api.marks()?.[KEYS.fontSize];
+    editor.tf.addMarks({ color });          // Green color for Quran text
+    editor.tf.addMarks({ fontSize });       // Preserve current font size
+    editor.tf.insertText(` ﴿${value}﴾ [${item.surah} ${item.aya}] `);
+    editor.tf.removeMark("color");          // Reset color for next text
+  },
+}));
+```
+
+### Format Example
+
+A selected verse appears as:
+
+<CodeGroup>
+  ```text Rendered Output
+  ﴿بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ﴾ [الفاتحة 1]
+  ```
+
+  ```json Color Styling
+  {
+    "color": "#16a34a",  // Green text (Tailwind green-600)
+    "text": " ﴿بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ﴾ [الفاتحة 1] "
+  }
+  ```
+</CodeGroup>
+
+<Note>
+  The verse is wrapped in decorative brackets `﴿` and `﴾` followed by the surah name and verse number in square brackets.
+</Note>
+
+## Search Results Display
+
+The dropdown shows matching verses with highlighted search terms:
+
+```tsx
+// Results dropdown from slash-node.tsx
+<InlineComboboxContent className="font-[amiri] divide-y divide-gray-100/50 p-0 shadow-lg rounded-xl border border-gray-200/60 bg-white">
+  {filteredResults.length === 0 ? (
+    <InlineComboboxEmpty>
+      <span className="block px-3 py-6 text-center text-gray-500 text-base">
+        لا يوجد نتائج  {/* No results */}
+      </span>
+    </InlineComboboxEmpty>
+  ) : (
+    filteredResults.map(({ item, highlightRanges }) => (
+      <InlineComboboxItem
+        key={item.id}
+        value={item.textNoTashkeel}
+        onClick={() => item.onSelect(editor, item.textTashkeel, "#16a34a")}
+        className="py-3 px-4 hover:bg-gray-50/80 transition-colors duration-200 cursor-pointer"
+        style={{ direction: "rtl", fontSize: "1.2rem" }}
+      >
+        <span className="text-xs text-green-600 block mb-2" dir="ltr" style={{ fontSize: "1.2rem" }}>
+          {item.surah} {item.aya}  {/* Surah name and verse number */}
+        </span>
+        <span className="font-medium text-gray-900 leading-relaxed" dir="rtl" style={{ fontSize: "1.2rem" }}>
+          <Highlight text={item.textTashkeel} ranges={highlightRanges} />
+        </span>
+      </InlineComboboxItem>
+    ))
+  )}
+</InlineComboboxContent>
+```
+
+## UI Features
+
+<CardGroup cols={2}>
+  <Card title="RTL Support" icon="text-width">
+    Results display in right-to-left direction for proper Arabic rendering
+  </Card>
+  <Card title="Amiri Font" icon="font">
+    Beautiful Amiri font optimized for Quranic text
+  </Card>
+  <Card title="Match Highlighting" icon="highlighter">
+    Searched terms are highlighted in results
+  </Card>
+  <Card title="Reference Display" icon="bookmark">
+    Each result shows surah name and verse number
+  </Card>
+</CardGroup>
+
+## Styling Details
+
+### Colors
+
+- **Input background**: `bg-green-50` - Light green tint
+- **Verse text**: `#16a34a` - Green-600 (Tailwind)
+- **Reference**: `text-green-600` - Matching green theme
+- **Hover state**: `hover:bg-gray-50/80` - Subtle highlight
+
+### Typography
+
+- **Font family**: Amiri (`font-[amiri]`)
+- **Font size**: `1.2rem` for larger, readable Arabic text
+- **Line height**: `leading-relaxed` for better readability
+- **Font weight**: `font-medium` for verse text
+
+## Performance
+
+<Info>
+  The fuzzy search is highly optimized:
+  - **Results limited to 10**: Prevents UI slowdown
+  - **Instant search**: No network requests after initial data load
+  - **Efficient matching**: microfuzz uses optimized algorithms
+  - **Highlight memoization**: Rendering is optimized for smooth scrolling
+</Info>
+
+## Example Usage
+
+<Steps>
+  <Step title="Search for Fatiha">
+    Type `/` then `بسم الله`
+  </Step>
+  <Step title="Browse results">
+    See verses containing "بسم الله" highlighted
+  </Step>
+  <Step title="Select first verse">
+    Click on "الفاتحة 1"
+  </Step>
+  <Step title="Result in document">
+    Verse appears as: ﴿بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ﴾ [الفاتحة 1]
+  </Step>
+</Steps>
+
+## Integration with Editor
+
+The slash node is integrated as a PlateJS plugin:
+
+```tsx
+// Slash node element type definition
+export function SlashInputElement(
+  props: PlateElementProps<TComboboxInputElement>
+) {
+  const { editor, element } = props;
+  // ... implementation
+}
+```
+
+This seamless integration means:
+- Autocomplete works anywhere in the document
+- Verses become part of the document's edit history (undo/redo)
+- Font size is preserved from surrounding text
+- Full compatibility with other editor features

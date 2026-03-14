@@ -1,0 +1,507 @@
+---
+title: 'Contributing'
+description: 'Guide for contributing to the Kamil project'
+icon: 'code-pull-request'
+---
+
+## Welcome Contributors!
+
+Thank you for your interest in contributing to Kamil - an Islamic text editor with Quran autocomplete. We welcome contributions from developers of all skill levels.
+
+<Note>
+Kamil is an open-source project aimed at making Arabic and Islamic content creation easier and more accessible.
+</Note>
+
+## Getting Started
+
+### Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+<CardGroup cols={2}>
+  <Card title="Node.js" icon="node-js">
+    Version 18.x or higher
+  </Card>
+  
+  <Card title="npm or yarn" icon="box">
+    Package manager (npm comes with Node.js)
+  </Card>
+  
+  <Card title="Git" icon="git">
+    Version control system
+  </Card>
+  
+  <Card title="Code Editor" icon="code">
+    VS Code recommended
+  </Card>
+</CardGroup>
+
+### Setting Up Development Environment
+
+<Steps>
+  <Step title="Clone the Repository">
+    ```bash
+    git clone https://github.com/yourusername/kamil.git
+    cd kamil
+    ```
+  </Step>
+  
+  <Step title="Install Dependencies">
+    ```bash
+    npm install
+    # or
+    yarn install
+    ```
+    
+    This will install all required packages including:
+    - React 19.1.0
+    - PlateJS 49.x
+    - Dexie 4.0.11
+    - All other dependencies
+  </Step>
+  
+  <Step title="Set Up Environment Variables">
+    Create a `.env` file in the root directory:
+    
+    ```bash title=".env"
+    VITE_DATA_URL=https://your-quran-data-source.com/quran.json
+    ```
+    
+    <Note>
+    The Quran data should be a JSON file with the following structure:
+    ```json
+    [
+      {
+        "surah": "الفاتحة",
+        "aya": 1,
+        "textNoTashkeel": "بسم الله الرحمن الرحيم",
+        "textMinTashkeel": "بِسمِ اللهِ الرَّحمٰنِ الرَّحيمِ",
+        "textTashkeel": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"
+      }
+    ]
+    ```
+    </Note>
+  </Step>
+  
+  <Step title="Start Development Server">
+    ```bash
+    npm run dev
+    ```
+    
+    The app will be available at `http://localhost:5173`
+  </Step>
+</Steps>
+
+## Development Workflow
+
+### Project Scripts
+
+```json title="package.json"
+{
+  "scripts": {
+    "dev": "vite",                    // Start dev server
+    "build": "tsc -b && vite build", // Build for production
+    "lint": "eslint .",               // Run ESLint
+    "preview": "vite preview",        // Preview production build
+    "start": "serve -s dist"         // Serve production build
+  }
+}
+```
+
+### Running Tests
+
+<Warning>
+Kamil doesn't currently have a test suite. Setting up tests would be a valuable contribution!
+</Warning>
+
+To add testing:
+
+```bash
+# Install testing libraries
+npm install -D vitest @testing-library/react @testing-library/jest-dom
+
+# Add test script to package.json
+"test": "vitest"
+```
+
+## Code Style and Conventions
+
+### TypeScript
+
+All code should be written in TypeScript with proper type annotations:
+
+```typescript
+// ✅ Good
+interface PageProps {
+  id: number;
+  name: string;
+}
+
+const PageItem = ({ id, name }: PageProps) => {
+  // ...
+};
+
+// ❌ Bad
+const PageItem = ({ id, name }: any) => {
+  // ...
+};
+```
+
+### React Conventions
+
+<Accordion title="Component Structure">
+```typescript
+// 1. Imports
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { db } from '@/lib/db';
+
+// 2. Types/Interfaces
+interface MyComponentProps {
+  title: string;
+  onSave?: () => void;
+}
+
+// 3. Component
+export function MyComponent({ title, onSave }: MyComponentProps) {
+  // 4. Hooks
+  const [isLoading, setIsLoading] = useState(false);
+  
+  // 5. Event handlers
+  const handleClick = () => {
+    // ...
+  };
+  
+  // 6. Render
+  return (
+    <div>
+      <h1>{title}</h1>
+      <Button onClick={handleClick}>Save</Button>
+    </div>
+  );
+}
+```
+</Accordion>
+
+<Accordion title="Naming Conventions">
+- **Components**: PascalCase (`EditorLayout`, `SaveStatus`)
+- **Files**: Match component name (`EditorLayout.tsx`)
+- **Hooks**: camelCase with `use` prefix (`usePages`, `useLiveQuery`)
+- **Utilities**: camelCase (`debounce`, `exportToJSON`)
+- **Constants**: UPPER_SNAKE_CASE (`KEYS`, `DEFAULT_VALUE`)
+- **Interfaces**: PascalCase with descriptive names (`PageActionsProps`)
+</Accordion>
+
+<Accordion title="Import Organization">
+```typescript
+// 1. React and external libraries
+import { useState, useEffect } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+
+// 2. Internal utilities and hooks
+import { db } from '@/lib/db';
+import { usePages } from '@/hooks/use-pages';
+
+// 3. Components (UI library first, then custom)
+import { Button } from '@/components/ui/button';
+import { SaveStatus } from '@/components/SaveStatus';
+
+// 4. Types
+import type { Page } from '@/lib/db';
+```
+</Accordion>
+
+### Styling with Tailwind
+
+```tsx
+// ✅ Use Tailwind utility classes
+<div className="flex items-center gap-2 p-4 rounded-lg bg-primary/10">
+  {/* ... */}
+</div>
+
+// ✅ Use cn() for conditional classes
+import { cn } from '@/lib/utils';
+
+<div className={cn(
+  "base classes",
+  isActive && "active classes",
+  className // Allow prop override
+)}>
+  {/* ... */}
+</div>
+
+// ❌ Avoid inline styles (except dynamic values)
+<div style={{ padding: '16px' }}> {/* Bad */}
+
+// ✅ Inline styles for dynamic values only
+<div style={{ fontSize: `${fontSize}px` }}> {/* Good */}
+```
+
+### Arabic Text Support
+
+When working with Arabic text:
+
+```tsx
+// ✅ Always set direction and text alignment
+<div dir="rtl" style={{ textAlign: 'right' }}>
+  محتوى عربي
+</div>
+
+// ✅ Use Amiri font for Arabic text
+<div className="font-['Amiri']">
+  نص عربي
+</div>
+
+// ✅ Provide Arabic labels and placeholders
+<Input placeholder="اكتب هنا..." />
+```
+
+## Build Process
+
+### Development Build
+
+```bash
+npm run dev
+```
+
+Features:
+- Hot Module Replacement (HMR)
+- Fast refresh
+- Source maps
+- Development warnings
+
+### Production Build
+
+```bash
+npm run build
+```
+
+This will:
+1. Run TypeScript compiler (`tsc -b`)
+2. Build with Vite
+3. Generate PWA assets
+4. Output to `dist/` directory
+
+### Preview Production Build
+
+```bash
+npm run preview
+```
+
+Test the production build locally before deployment.
+
+## Submitting Pull Requests
+
+### Before Submitting
+
+<Steps>
+  <Step title="Create a Feature Branch">
+    ```bash
+    git checkout -b feature/your-feature-name
+    ```
+    
+    Branch naming:
+    - `feature/` - New features
+    - `fix/` - Bug fixes
+    - `docs/` - Documentation
+    - `refactor/` - Code refactoring
+    - `style/` - Code style changes
+  </Step>
+  
+  <Step title="Make Your Changes">
+    - Write clean, readable code
+    - Follow established patterns
+    - Add comments for complex logic
+    - Update documentation if needed
+  </Step>
+  
+  <Step title="Test Your Changes">
+    - Run the app locally
+    - Test all affected features
+    - Check both Arabic and English text (if applicable)
+    - Test on different browsers if possible
+  </Step>
+  
+  <Step title="Lint Your Code">
+    ```bash
+    npm run lint
+    ```
+    
+    Fix any ESLint errors before committing.
+  </Step>
+  
+  <Step title="Commit Your Changes">
+    ```bash
+    git add .
+    git commit -m "feat: add new feature description"
+    ```
+    
+    Commit message format:
+    - `feat:` - New feature
+    - `fix:` - Bug fix
+    - `docs:` - Documentation
+    - `style:` - Code style
+    - `refactor:` - Code refactoring
+    - `test:` - Tests
+    - `chore:` - Maintenance
+  </Step>
+  
+  <Step title="Push and Create PR">
+    ```bash
+    git push origin feature/your-feature-name
+    ```
+    
+    Then create a pull request on GitHub with:
+    - Clear title
+    - Description of changes
+    - Screenshots (if UI changes)
+    - Related issue number (if applicable)
+  </Step>
+</Steps>
+
+### Pull Request Template
+
+```markdown
+## Description
+[Describe what this PR does]
+
+## Type of Change
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Breaking change
+- [ ] Documentation update
+
+## Testing
+- [ ] Tested locally
+- [ ] Tested in multiple browsers
+- [ ] Tested with Arabic text
+
+## Screenshots (if applicable)
+[Add screenshots]
+
+## Related Issues
+Closes #[issue number]
+```
+
+## Issue Reporting
+
+### Bug Reports
+
+When reporting bugs, include:
+
+<CardGroup cols={2}>
+  <Card title="Description" icon="file-lines">
+    Clear description of the issue
+  </Card>
+  
+  <Card title="Steps to Reproduce" icon="list-ol">
+    Detailed steps to reproduce
+  </Card>
+  
+  <Card title="Expected Behavior" icon="check">
+    What should happen
+  </Card>
+  
+  <Card title="Actual Behavior" icon="xmark">
+    What actually happens
+  </Card>
+  
+  <Card title="Environment" icon="desktop">
+    Browser, OS, version
+  </Card>
+  
+  <Card title="Screenshots" icon="image">
+    Visual evidence if possible
+  </Card>
+</CardGroup>
+
+### Feature Requests
+
+When requesting features:
+
+1. **Problem**: Describe the problem you're trying to solve
+2. **Solution**: Propose your solution
+3. **Alternatives**: List alternative solutions considered
+4. **Additional Context**: Any other relevant information
+
+## Areas for Contribution
+
+### High Priority
+
+- [ ] Add test suite (Vitest + Testing Library)
+- [ ] Implement search functionality
+- [ ] Add more editor plugins (lists, tables, etc.)
+- [ ] Improve mobile responsiveness
+- [ ] Add keyboard shortcuts documentation
+
+### Medium Priority
+
+- [ ] Export to more formats (DOCX, ODT)
+- [ ] Theme customization
+- [ ] Font selection
+- [ ] Print optimization
+- [ ] Accessibility improvements
+
+### Documentation
+
+- [ ] API documentation
+- [ ] Component documentation
+- [ ] Plugin development guide
+- [ ] Video tutorials
+- [ ] Translation to other languages
+
+## License
+
+By contributing to Kamil, you agree that your contributions will be licensed under the project's license.
+
+<Note>
+Check the repository for the specific license file (LICENSE or LICENSE.md).
+</Note>
+
+## Code of Conduct
+
+### Our Standards
+
+- Be respectful and inclusive
+- Welcome newcomers
+- Accept constructive criticism
+- Focus on what's best for the community
+- Show empathy towards others
+
+### Unacceptable Behavior
+
+- Harassment or discriminatory language
+- Trolling or insulting comments
+- Public or private harassment
+- Publishing others' private information
+- Other unethical or unprofessional conduct
+
+## Getting Help
+
+If you need help:
+
+<CardGroup cols={2}>
+  <Card title="GitHub Discussions" icon="github">
+    Ask questions and share ideas
+  </Card>
+  
+  <Card title="GitHub Issues" icon="circle-info">
+    Report bugs and request features
+  </Card>
+  
+  <Card title="Documentation" icon="book">
+    Read the docs for guidance
+  </Card>
+  
+  <Card title="Code Review" icon="code">
+    Learn from pull request reviews
+  </Card>
+</CardGroup>
+
+## Thank You!
+
+Every contribution, no matter how small, is valuable. Thank you for helping make Kamil better!
+
+<Note>
+May your contributions benefit the Muslim community. جزاك الله خيراً
+</Note>
